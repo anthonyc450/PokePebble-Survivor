@@ -6,7 +6,7 @@ PokéTide by Mnilax (https://x.com/Mnilax). Original repository: https://github.
 
 Pick a partner, dodge elemental attacks and build a set of moves that can carry you through the next wave. Cross the edge of a clearing to escape a crowded fight. The Pokémon chasing you can follow you into the next one.
 
-[Download the watch app](PokePebble-Survivor-3.9.0.pbw) · [Watch 14.5 seconds of Mega Mode](media/gameplay.mp4) · [Sprite credits](resources/encounters-credits.md)
+[Install from the Pebble Appstore](https://apps.repebble.com/15b1ad4fadd44e7b89ae8a56) · [Download the PBW](https://github.com/anthonyc450/PokePebble-Survivor/releases/download/v3.9.0/PokePebble-Survivor-3.9.0.pbw) · [Watch Mega Mode](media/gameplay.mp4) · [Sprite credits](resources/encounters-credits.md)
 
 | Mega Mode | Wrist Mode | Off Wrist Mode |
 |:--:|:--:|:--:|
