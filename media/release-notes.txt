@@ -1,0 +1,1 @@
+Wrist Mode defaults to Classic and Off Wrist Mode defaults to Sideways. Each remembers your saved controls. The game now opens sideways immediately in Off Wrist Mode and includes a custom launcher icon.

@@ -1,0 +1,11 @@
+Pick Charmander, Bulbasaur, Squirtle or Pikachu and see how long you can survive. Your partner attacks automatically. Dodge incoming shots, collect XP and choose a new move or a stronger build each time you level up.
+
+On Pebble Time 2, explore 31 arenas across 13 solo modes and four difficulty settings. Weave around trees, rocks and water, cross into the next area with enemies on your tail, and time one of 16 special moves against a boss. Unlock a special at level-up, then hold Select to choose it and tap Select to fire.
+
+Wrist Mode starts with Classic controls. Tap Up or Down to move vertically and hold to move left or right. Off Wrist Mode starts with Sideways controls. Tap the left or right outer button to step that way. Hold left to move up or right to move down. Each mode remembers its layout.
+
+Other supported Pebbles play the compact version. Free, offline and single-player.
+
+PokéTide by Mnilax (https://x.com/Mnilax). Original repository: https://github.com/Mnilax/poketide
+
+Sprite art adapted from SpriteCollab under CC BY-NC 4.0. Artists include CHUNSOFT, ShyStarryRain, SilverDeoxys563, Emboarger and Tacocoa. Full credits are in the source repository. Effects adapted from pixelfx by Patch and Hugo Duprez. Unofficial fan project. Pokémon belongs to Nintendo, Creatures and GAME FREAK.

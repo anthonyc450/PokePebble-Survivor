@@ -1,0 +1,41 @@
+{
+  "name": "pokepebble-survivor",
+  "author": "PokePebble Survivor",
+  "version": "3.9.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "PokePebble Survivor",
+    "uuid": "33145186-4cf7-49f2-8975-503c6bfd3eef",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "chalk",
+      "diorite",
+      "emery",
+      "flint",
+      "gabbro"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": [
+      "dummy"
+    ],
+    "resources": {
+      "media": [
+        {"type":"bitmap","name":"MENU_ICON","file":"menu-icon.png","menuIcon":true,"memoryFormat":"1Bit"},
+        {"type":"raw","name":"POKETIDE_LICENSE","file":"poketide-LICENSE"},
+        {"type":"raw","name":"POKETIDE_NOTICE","file":"poketide-NOTICE"},
+        {"type":"raw","name":"ENCOUNTERS","file":"encounters.bin","targetPlatforms":["emery"]},
+        {"type":"raw","name":"LEVELS","file":"levels.bin","targetPlatforms":["emery"]},
+        {"type":"raw","name":"SPECIALS","file":"specials.bin","targetPlatforms":["emery"]},
+        {"type":"raw","name":"SCENERY","file":"scenery.bin","targetPlatforms":["emery"]},
+        {"type":"raw","name":"PIXELFX_LICENSE","file":"pixelfx-LICENSE"}
+      ]
+    }
+  }
+}
