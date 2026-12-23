@@ -8,7 +8,11 @@ PokéTide by Mnilax (https://x.com/Mnilax). Original repository: https://github.
 
 Judgment is one of 13 solo modes in this free, offline arena survival game for Pebble Time 2. Your partner attacks automatically. You steer through the swarm, collect XP and decide when to unleash a special. Other supported Pebbles run the compact game.
 
-[Get it on the Pebble Appstore](https://apps.repebble.com/15b1ad4fadd44e7b89ae8a56) · [Download 4.2 for sideloading](https://github.com/anthonyc450/PokePebble-Survivor/releases/download/v4.2.0/PokePebble-Survivor-4.2.0.pbw) · [Watch evolutions](media/evolution-40.mp4) · [Sprite credits](resources/encounters-credits.md)
+[Get it on the Pebble Appstore](https://apps.repebble.com/15b1ad4fadd44e7b89ae8a56) · [Download 4.2 for sideloading](https://github.com/anthonyc450/PokePebble-Survivor/releases/download/v4.2.0/PokePebble-Survivor-4.2.0.pbw) · [Download the 4.2 trailer (MP4)](https://github.com/anthonyc450/PokePebble-Survivor/raw/refs/heads/main/media/gameplay.mp4) · [Sprite credits](resources/encounters-credits.md)
+
+| 4.2 gameplay trailer | Wrist Mode | Off Wrist Mode |
+|:--:|:--:|:--:|
+| [![Time 2 gameplay with Squirtle, Bulbasaur and Pikachu evolving into Raichu](media/emery_gameplay.gif)](https://github.com/anthonyc450/PokePebble-Survivor/raw/refs/heads/main/media/gameplay.mp4) | ![Wrist Mode with Classic controls](media/emery_wrist.png) | ![Off Wrist Mode with Sideways controls](media/emery_offwrist.png) |
 
 ## On Pebble Time 2
 
@@ -36,10 +40,6 @@ Coming from 3.9? Choose from 24 starters across eight generations plus Pikachu. 
 - Legendary Rift starts at 160 boss HP before difficulty modifiers. Temporary rifts retain their own scaling.
 - A Water starter's Water Gun gains 1 damage on +2 and +3. This also applies when an altar raises the difficulty during play. Other partners and attacks keep their normal damage.
 - Quick Play keeps its six waves, 420 base HP final boss, warning periods, contact damage and dodge timing.
-
-| Mega Mode | Wrist Mode | Off Wrist Mode |
-|:--:|:--:|:--:|
-| ![Mega Mode on the Time 2 emulator](media/emery_gameplay.gif) | ![Wrist Mode with Classic controls](media/emery_wrist.png) | ![Off Wrist Mode with Sideways controls](media/emery_offwrist.png) |
 
 This is an unofficial fan adaptation.
 
@@ -113,6 +113,8 @@ The footer shows Locked until you choose a special boon. The lightning bolt then
 The supplied PokéTide archive's `assets/moves12` provides the 12 icons and 14 effect sheets. The importer verifies the original PNGs against their hashes, frame shapes and shades. The game plays all 33 source frames with the game's element colors mapped to the 64-color display. Positions, sizes and directions follow the watch combat system. The one-frame Scale Shot sprite animates through its curved flight.
 
 ## Evolution
+
+[Watch the evolution demo](media/evolution-40.mp4)
 
 Your starter evolves at **level 5** and **level 10**. Each milestone gives you 1 HP, raises your max HP by 1 and adds 1 damage to automatic moves and specials. Combat pauses for the transformation, then you choose a boon. Tap Select after the reveal to go straight to the cards. Open Moves to see your current form. Starting a new run returns you to your original partner and keeps your Lab training.
 
