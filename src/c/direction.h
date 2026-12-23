@@ -41,9 +41,11 @@ static FacingFrame enemy_frame(int i){
 #ifdef PBL_PLATFORM_APLITE
 #define ACTOR_BANK RESOURCE_ID_SMALL_ACTORS
 #define EVOLVED_BANK RESOURCE_ID_SMALL_EVOLUTIONS
+enum { BOSS_PIXELS=19 }; // Player sprites are up to 16 px.
 #else
 #define ACTOR_BANK RESOURCE_ID_ACTORS
 #define EVOLVED_BANK RESOURCE_ID_EVOLUTIONS
+enum { BOSS_PIXELS=25 }; // Player sprites are up to 21 px.
 #endif
 // Cache compressed frames, including references to identical poses.
 #ifdef PBL_PLATFORM_EMERY
@@ -101,39 +103,81 @@ static const PackedFrame *load_pose(int actor,int pose,int row){
  int slot=actor<BASE_ACTORS?actor:BASE_ACTORS+actor-EXTRA_START;
  return load_record(ACTOR_BANK,slot*15+offset);
 }
+// world_art.py emits one prefix code per pixel. Only the previous scanline
+// is needed, and the current row replaces it in place.
+typedef struct { int bit;uint8_t row[46]; } SpriteReader;
+static bool read_sprite_row(SpriteReader *r,const PackedFrame *frame){
+ const uint8_t *p=frame->data;
+ int left=0,corner=0,bit=r->bit;
+ for(int u=0;u<p[0];u++){
+  int a=left,b=r->row[u];
+  if(a==corner){a=b;b=left;}
+  corner=r->row[u];
+  int ctx=a==b?(a?1:0):!a?2:!b?3:4;
+  int node=0;
+  do{
+   if(bit>=frame->len*8)return false;
+   node=sprite_codes[ctx][node+((p[bit>>3]>>(7-(bit&7)))&1)];
+   bit++;
+  }while(node<128);
+  int id=node==128?a:node==129?b:node-130;
+  if(id>p[2])return false;
+  r->row[u]=left=id;
+ }
+ r->bit=bit;
+ return true;
+}
+// Positive scales are integer multiples. Only boss encounters fit to size.
+enum { FIT_BOSS=0 };
 static void draw_packed(GContext *c,const PackedFrame *frame,int x,int y,int scale,bool reflect){
  if(!frame)return;
  const uint8_t *p=frame->data;
  int w=p[0],h=p[1],n=p[2];
  if(!w || !h || w>46 || h>40 || !n || n>15 || n+3>=frame->len)return;
  const uint8_t *palette=p+2;
- // world_art.py emits one prefix code per pixel. Keep just the previous
- // scanline, updating it in place as the next row is decoded.
- uint8_t row[46]={0};
- int bit=(3+n)*8;
- for(int v=0;v<h;v++){
-  int left=0,corner=0;
+ SpriteReader r={.bit=(3+n)*8};
+ int x0=0,y0=0;
+ uint8_t edge[47];
+ if(scale==FIT_BOSS){
+  // A few downsampled poses still have transparent margins. Measure the
+  // visible bounds without storing another sprite or changing its hitbox.
+  int right=0,bottom=0;
+  x0=w;y0=h;
+  for(int j=0;j<h;j++){
+   if(!read_sprite_row(&r,frame))return;
+   for(int i=0;i<w;i++)if(r.row[i]){
+    if(i<x0)x0=i;
+    if(j<y0)y0=j;
+    if(i>=right)right=i+1;
+    bottom=j+1;
+   }
+  }
+  if(!right)return;
+  w=right-x0;h=bottom-y0;
+  r=(SpriteReader){.bit=(3+n)*8};
+  // One ratio for both axes. Mirror the final spans to keep left and
+  // right poses exact reflections even when pixel widths differ.
+  int side=w>h?w:h;
+  for(int i=0;i<=side;i++)edge[i]=(i*BOSS_PIXELS+side/2)/side;
+ }else{
+  int side=w>h?w:h;
+  for(int i=0;i<=side;i++)edge[i]=i*scale;
+ }
+ x-=edge[w]/2;y-=edge[h]/2;
+ for(int j=0;j<y0+h;j++){
+  if(!read_sprite_row(&r,frame))return;
+  if(j<y0)continue;
+  int v=j-y0;
   for(int u=0;u<w;u++){
-   int a=left,b=row[u];
-   if(a==corner){a=b;b=left;}
-   corner=row[u];
-   int ctx=a==b?(a?1:0):!a?2:!b?3:4;
-   int node=0;
-   do{
-    if(bit>=frame->len*8)return;
-    node=sprite_codes[ctx][node+((p[bit>>3]>>(7-(bit&7)))&1)];
-    bit++;
-   }while(node<128);
-   int id=node==128?a:node==129?b:node-130;
-   if(id>n)return;
-   row[u]=left=id;
+   int id=r.row[u+x0];
    if(!id)continue;
 #ifdef PBL_COLOR
    GColor ink=(GColor){.argb=palette[id]};
 #else
    GColor ink=palette[id]==192?GColorBlack:GColorWhite;
 #endif
-   box(c,x-w*scale/2+(reflect?w-1-u:u)*scale,y-h*scale/2+v*scale,scale,scale,ink);
+   int dx=reflect?edge[w]-edge[u+1]:edge[u];
+   box(c,x+dx,y+edge[v],edge[u+1]-edge[u],edge[v+1]-edge[v],ink);
   }
  }
 }
@@ -157,12 +201,16 @@ static void portrait(GContext *c,int actor,int x,int y,int scale){
  }
  draw_packed(c,f,x,y,scale,false);
 }
-static void draw_actor(GContext *c,int actor,int x,int y,FacingFrame f){
+static void draw_actor(GContext *c,int actor,int x,int y,FacingFrame f,int scale){
  // Positive rows are east-facing. Negative rows reflect the art only,
  // never the coordinates or any effect attached to an actor.
  static const int8_t rows[]={0,-2,4,2,1,-1,3,-3};
  int row=rows[f.dir];
- draw_packed(c,load_pose(actor,f.pose,abs(row)),x,y,1,row<0);
+ draw_packed(c,load_pose(actor,f.pose,abs(row)),x,y,scale,row<0);
+}
+static void draw_enemy_actor(GContext *c,int i,int native){
+ // Slot zero is reserved for the active boss or miniboss in every mode.
+ draw_actor(c,enemy_actor(i,native),g.m[i].x,g.m[i].y,enemy_frame(i),i==0?FIT_BOSS:1);
 }
 #ifdef PBL_PLATFORM_EMERY
 static bool alternate_mega;
@@ -174,5 +222,5 @@ static int partner_actor(void){
  return form_actor(g.partner,growth(g.level));
 }
 static void draw_partner(GContext *c){
- draw_actor(c,partner_actor(),g.x,g.y,partner_frame());
+ draw_actor(c,partner_actor(),g.x,g.y,partner_frame(),1);
 }

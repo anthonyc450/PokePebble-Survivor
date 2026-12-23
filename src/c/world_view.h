@@ -344,7 +344,7 @@ static void enemy_sprite(GContext *c,int i){
   if(!visible)return;
   art=31+2*minval(2,(cave_floor()-1)/2)+(g.kind[i]==5);
  }else if(world.map>0 && world.map<12)art=54+world.map+(g.kind[i]==5?12:0);
- draw_actor(c,enemy_actor(i,art>=0?BASE_ACTORS+art:g.kind[i]),x,y,enemy_frame(i));
+ draw_enemy_actor(c,i,art>=0?BASE_ACTORS+art:g.kind[i]);
 }
 static void boss_warning(GContext *c){
  GColor color=g.warning<=5?RED:(g.warning/3)%2?GOLD:GColorWhite;

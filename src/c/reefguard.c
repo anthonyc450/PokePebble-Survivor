@@ -428,7 +428,7 @@ static void draw_scene(Layer *l,GContext *c){
 #ifdef PBL_PLATFORM_EMERY
   enemy_sprite(c,i);
 #else
-  draw_actor(c,enemy_actor(i,g.kind[i]),g.m[i].x,g.m[i].y,enemy_frame(i));
+  draw_enemy_actor(c,i,g.kind[i]);
 #endif
  GPoint p=GPoint(cx+g.x,cy+g.y);
  draw_effects(c);

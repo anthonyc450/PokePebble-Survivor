@@ -1,1 +1,1 @@
-Choose from 24 starters plus Pikachu. Your partner turns to aim and grows stronger at levels 5 and 10. Rival Pokémon appear in stronger forms as waves advance. On Time 2, combat waits for the screen to redraw. Judgment grants bonus XP, Legendary Rift starters are better balanced, and Quick Play has a smoother jump to +3.
+Bosses and minibosses now stand out in every mode. Their visible sprites are about 20% larger than the biggest partner sprites, even when an animation has transparent borders. Hitboxes, damage, dodge timing and player size are unchanged.

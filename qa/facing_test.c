@@ -23,7 +23,7 @@ static void verify_art(void){
     assert(w*h<=sizeof expected);
     for(int k=0;k<w*h;k++)expected[k]=framebuffer[cy-h/2+k/w][cx-w/2+k%w];
     memset(framebuffer,0,sizeof framebuffer);
-    draw_actor(&ctx,actor,0,0,(FacingFrame){dir,pose});
+    draw_actor(&ctx,actor,0,0,(FacingFrame){dir,pose},1);
     for(int k=0;k<w*h;k++)count+=framebuffer[cy-h/2+k/w][cx-w/2+k%w]!=0;
     assert(count>3);
     for(int k=0;k<w*h;k++){
@@ -34,6 +34,50 @@ static void verify_art(void){
   }
  }
  printf("All %d actor slots passed pixel comparisons in eight directions.\n",ACTOR_COUNT);
+}
+static void verify_boss_size(void){
+ // Render the same artwork in both roles. Reconstruct the enlarged image
+ // by sampling the original at output pixel centers, including reflection.
+ static const int rows[]={0,2,4,2,1,1,3,3};
+ begin_run(3,(Plan){QUICK,0,0,0},0);
+ g.m[0]=g.m[1]=(Mob){-7,4,100};
+ assert(BOSS_PIXELS==25);
+ for(int art=-1;art<50;art++){
+  int actor=art<0?4:BASE_ACTORS+art;
+  for(int pose=WALK_A;pose<=SHOOT_POSE;pose++)for(int dir=0;dir<8;dir++){
+   g.ticks=2*pose;
+   g.poses[0]=g.poses[1]=(EnemyPose){dir,dir,pose==SHOOT_POSE};
+   const PackedFrame *frame=load_pose(actor,pose,rows[dir]);
+   assert(frame);
+   int x=cx+g.m[0].x,y=cy+g.m[0].y;
+   memset(framebuffer,0,sizeof framebuffer);
+   draw_enemy_actor(&ctx,1,actor);
+   int left=11,right=-11,top=11,bottom=-11;
+   for(int j=-11;j<=11;j++)for(int i=-11;i<=11;i++)if(framebuffer[y+j][x+i]){
+    if(i<left)left=i;
+    if(i>right)right=i;
+    if(j<top)top=j;
+    if(j>bottom)bottom=j;
+   }
+   int w=right-left+1,h=bottom-top+1,side=w>h?w:h;
+   assert(w>0 && h>0 && w<=frame->data[0] && h<=frame->data[1] && side<=21);
+   int width=(w*BOSS_PIXELS+side/2)/side,height=(h*BOSS_PIXELS+side/2)/side;
+   uint8_t ordinary[21][21];
+   for(int v=0;v<h;v++)memcpy(ordinary[v],&framebuffer[y+top+v][x+left],w);
+   memset(framebuffer,0,sizeof framebuffer);
+   draw_enemy_actor(&ctx,0,actor);
+   for(int v=-1;v<=height;v++)for(int u=-1;u<=width;u++){
+    uint8_t expected=0;
+    if(u>=0 && v>=0 && u<width && v<height){
+     int col=dx[dir]<0?width-1-u:u;
+     int sx=((2*col+1)*side-1)/(2*BOSS_PIXELS),sy=((2*v+1)*side-1)/(2*BOSS_PIXELS);
+     expected=ordinary[sy][dx[dir]<0?w-1-sx:sx];
+    }
+    assert(framebuffer[y-height/2+v][x-width/2+u]==expected);
+   }
+  }
+ }
+ puts("Boss scale, original mob size, centering and facing passed for 51 sprite sets.");
 }
 static void verify_modes(void){
  for(int hero=0;hero<PARTNERS;hero++){
@@ -156,6 +200,6 @@ static void verify_roster(void){
 }
 int main(void){
  cx=100;cy=114;g.mode=RUN;
- verify_art();verify_modes();verify_aim();verify_enemies();verify_roster();
+ verify_art();verify_boss_size();verify_modes();verify_aim();verify_enemies();verify_roster();
  return 0;
 }

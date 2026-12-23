@@ -1,6 +1,6 @@
 <img src="media/banner.png" width="100%" alt="PokePebble Survivor — Pikachu and Gengar face off across a forest clearing with Bulbasaur, Charmander and Squirtle.">
 
-# PokePebble Survivor 4.2
+# PokePebble Survivor 4.3
 
 PokéTide by Mnilax (https://x.com/Mnilax). Original repository: https://github.com/Mnilax/poketide
 
@@ -8,7 +8,7 @@ PokéTide by Mnilax (https://x.com/Mnilax). Original repository: https://github.
 
 Judgment is one of 13 solo modes in this free, offline arena survival game for Pebble Time 2. Your partner attacks automatically. You steer through the swarm, collect XP and decide when to unleash a special. Other supported Pebbles run the compact game.
 
-[Get it on the Pebble Appstore](https://apps.repebble.com/15b1ad4fadd44e7b89ae8a56) · [Download 4.2 for sideloading](https://github.com/anthonyc450/PokePebble-Survivor/releases/download/v4.2.0/PokePebble-Survivor-4.2.0.pbw) · [Download the 4.2 trailer (MP4)](https://github.com/anthonyc450/PokePebble-Survivor/raw/refs/heads/main/media/gameplay.mp4) · [Sprite credits](resources/encounters-credits.md)
+[Get it on the Pebble Appstore](https://apps.repebble.com/15b1ad4fadd44e7b89ae8a56) · [Download 4.3 for sideloading](https://github.com/anthonyc450/PokePebble-Survivor/releases/download/v4.3.0/PokePebble-Survivor-4.3.0.pbw) · [Download the 4.2 trailer (MP4)](https://github.com/anthonyc450/PokePebble-Survivor/raw/refs/heads/main/media/gameplay.mp4) · [Sprite credits](resources/encounters-credits.md)
 
 | 4.2 gameplay trailer | Wrist Mode | Off Wrist Mode |
 |:--:|:--:|:--:|
@@ -22,7 +22,11 @@ Judgment is one of 13 solo modes in this free, offline arena survival game for P
 - **Build a move set.** Combine up to four automatic moves and unlock special attacks from a pool of 16. Chain Thunderbolt through a crowd or cut off a pursuit with Avalanche.
 - **Play upright or sideways.** Wrist Mode and Off Wrist Mode remember separate button layouts. Adjust the speaker volume and toggle vibration in Settings.
 
-## What's new in 4.2
+## What's new in 4.3
+
+Bosses and minibosses are easier to spot in a crowd. Their longest visible side now measures 25 pixels, compared with up to 21 for your partner. On Aplite, those sizes are 19 and 16 pixels. Regular enemies keep their original size, even when they share artwork with a boss. Hitboxes, damage and dodge timing are unchanged.
+
+## Changes in 4.2
 
 Coming from 3.9? Choose from 24 starters across eight generations plus Pikachu. Your partner turns to aim, grows stronger at levels 5 and 10, and faces [rival starters](media/rivals-311.mp4) that appear in stronger forms as the waves advance.
 

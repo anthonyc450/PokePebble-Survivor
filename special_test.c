@@ -178,7 +178,8 @@ int main(void){
  begin_run(0,(Plan){JUDGMENT,0,0,0},20319);
  for(int n=1;n<=120;n++){
   tide();collect();
-  if(n==50 || n==120){assert(g.mode==BOOST);choose(2);}
+  // Standalone Judgment gives an extra XP at each 40th tick below level 10.
+  if(n==40 || n==100){assert(g.mode==BOOST);choose(2);}
   assert(g.mode==RUN);
  }
  assert(g.level==3 && has_special(HEAT_WAVE) && has_special(VENOSHOCK));
