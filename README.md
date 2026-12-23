@@ -1,4 +1,4 @@
-![PokePebble Survivor at sunset in the volcanic valley](media/cover.png)
+<img src="media/banner.png" width="100%" alt="PokePebble Survivor — Pikachu and Gengar face off across a forest clearing with Bulbasaur, Charmander and Squirtle.">
 
 # PokePebble Survivor 4.2
 
