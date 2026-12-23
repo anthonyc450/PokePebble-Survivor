@@ -47,14 +47,14 @@ static void judgment_test(void){
    world.phase=38;
    for(int i=39;i<=41;i++){
     tide();
-    assert(g.xp==(i>=40)*(1+(level<10)));
+    assert(g.xp==(i>=40));
    }
   }
   begin_run(3,(Plan){TRAINING,0,0,h},0);
   judgment();world.phase=39;tide();
   assert(!g.xp);
  }
- puts("Judgment bonus stops at level 10 and never enters long-run finales.");
+ puts("Judgment grants one XP per second, with no early bonus or long-run finale XP.");
 }
 static void rift_test(void){
  for(int p=0;p<PARTNERS;p++)for(int h=0;h<4;h++){

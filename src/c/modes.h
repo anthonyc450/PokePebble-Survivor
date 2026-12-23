@@ -4,6 +4,7 @@ static Game suspended;
 static World previous;
 static int old_routes[COUNT];
 static void clear_field(void){
+ world.cast=(LegendCast){0};
  memset(g.poses,0,sizeof g.poses);
  memset(g.rival,0,sizeof g.rival);
  memset(g.rival_stage,0,sizeof g.rival_stage);
@@ -79,7 +80,7 @@ static void begin_run(int partner,Plan choice,int day){
  if(expedition()){world.home=choice.mode==SHORE?6:2;world.loot=1;}
  map_load(world.home);
  if(choice.mode==RIFT){
-  // Even the lightest starter can survive three standard contact hits.
+  // Keep the lightest starter at 10 HP before Lab upgrades.
   if(hero==SHOCK){g.maxhp++;g.hp++;}
   enter_rift(choice.type);
  }
@@ -181,9 +182,6 @@ static bool world_tick(void){
   // late-game summons when Judgment closes a long run.
   bool standalone=world.mode==JUDGMENT;
   if(standalone && world.phase%10==0)g.xp++;
-  // Help short survival runs reach both growth milestones. The bonus
-  // ends at level ten and never applies to a long run's final phase.
-  if(standalone && g.level<10 && world.phase%40==0)g.xp++;
   int interval=standalone?65-7*world.hard:45;
   if(world.phase%interval==1 && live_count()<7){
    for(int i=1;i<COUNT;i++)if(!g.m[i].hp){

@@ -1,7 +1,7 @@
 {
   "name": "pokepebble-survivor",
   "author": "PokePebble Survivor",
-  "version": "4.4.0",
+  "version": "4.5.0",
   "keywords": ["pebble-app"],
   "private": true,
   "dependencies": {},
@@ -39,6 +39,7 @@
         {"type":"raw","name":"LEVELS","file":"levelpack.bin","targetPlatforms":["emery"]},
         {"type":"raw","name":"SPECIALS","file":"specials.bin","targetPlatforms":["emery"]},
         {"type":"raw","name":"SCENERY","file":"scenery.bin","targetPlatforms":["emery"]},
+        {"type":"raw","name":"LEGEND_FX","file":"legend-fx.bin","targetPlatforms":["emery"]},
         {"type":"raw","name":"PIXELFX_LICENSE","file":"pixelfx-LICENSE"}
       ]
     }

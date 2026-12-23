@@ -132,9 +132,10 @@ static int range2(int x,int y){
 static int distance_to(Mob *m){return range2(m->x-g.x,m->y-g.y);}
 static int xp_needed(void){
 #ifdef PBL_PLATFORM_EMERY
- if(world.mode==RIFT || world.mode==JUDGMENT)return 3+g.level*2;
+ if(world.mode==RIFT)return 3+g.level*2;
+ if(world.mode==JUDGMENT)return 5+g.level*2;
  int late=g.level>12?g.level-12:0;
- int curve=5+g.level*2+late*(late+2)/10;
+ int curve=7+(5*g.level+1)/2+late*(late+2)/10;
  return curve+(world.mode==QUICK?g.level/3:0);
 #else
  return 3+g.level*2;
@@ -239,11 +240,6 @@ static void apply_damage(int index,int power){
  if(world.mode==MEGA)dealt=(dealt*(g.ticks<1800?108:120)+50)/100;
 #endif
  m->hp-=dealt;
-#ifdef PBL_PLATFORM_EMERY
- // Four choices let a standalone rift reach evolution before the final push.
- if(!index && world.mode==RIFT && g.level<=4 && m->hp>0 &&
-    5*m->hp<=(5-g.level)*g.boss_hp && g.xp<xp_needed())g.xp=xp_needed();
-#endif
  if(m->hp>0)return;
  m->hp=0;
  // Slots may be reused before the next combat pass. Retire every
@@ -508,7 +504,26 @@ static void tide(void){
  }
  g.spawn_in=surge?17-g.wave:g.finale?12:11-g.wave;
 }
+#ifdef PBL_PLATFORM_EMERY
+// Standalone rifts have no ordinary drops. Map the damage dealt between
+// successive boss HP thresholds onto the XP bar, including burst overflow.
+static void rift_progress(void){
+ static const int remaining[]={100,70,50,30,15};
+ if(world.mode!=RIFT || g.level>4 || g.m[0].hp<=0)return;
+ int from=g.boss_hp*remaining[g.level-1]/100;
+ int to=g.boss_hp*remaining[g.level]/100;
+ int progress=from-g.m[0].hp;
+ if(progress<=0)return;
+ int earned=progress>=from-to?xp_needed():progress*xp_needed()/(from-to);
+ if(earned>g.xp)g.xp=earned;
+}
+#endif
 static void collect(void){
+#ifdef PBL_PLATFORM_EMERY
+ // A point-blank Rift knockout can drop XP on the player. Victory is
+ // resolved on the next tick, so don't open a final card over it.
+ if(world.mode==RIFT && !g.m[0].hp && g.kills)return;
+#endif
  int reach=43+g.rank[MAGNET]*10;
  for(int i=0;i<DROPS;i++){
   Mob *d=&g.gems[i];
@@ -522,6 +537,7 @@ static void collect(void){
 #ifdef PBL_PLATFORM_EMERY
  // Keep overflow when a magnet collects several drops together. Allow
  // movement between decisions, and freeze the wait whenever play pauses.
+ rift_progress();
  if(g.level_wait && --g.level_wait)return;
 #endif
  if(g.xp>=xp_needed()){
@@ -529,7 +545,7 @@ static void collect(void){
   if(growth(g.level)>growth(g.level-1)){g.maxhp++;g.hp++;}
   draft();
 #ifdef PBL_PLATFORM_EMERY
-  if(g.mode==BOOST && world.mode!=RIFT)g.level_wait=40;
+  if(g.mode==BOOST)g.level_wait=world.mode==RIFT?40:60;
 #endif
  }
 }
@@ -543,6 +559,7 @@ static void tick(int dir){
  for(int i=0;i<COUNT;i++)if(g.poses[i].attack)g.poses[i].attack--;
  move_hero(dir*4,0);
 #ifdef PBL_PLATFORM_EMERY
+ if(world.cast.flash)world.cast.flash--;
  if(world.mode==MEGA && dir && g.ticks%3==0)move_hero(dir,0);
 #endif
  routes();tide();
@@ -558,7 +575,12 @@ static void tick(int dir){
  }
 #endif
  // Telegraph the target before dealing damage. Menus pause both timers.
- if(g.m[0].hp && g.warning==1)face_attack(0,g.hazard_x-g.m[0].x,g.hazard_y-g.m[0].y);
+ if(g.m[0].hp && g.warning==1){
+  face_attack(0,g.hazard_x-g.m[0].x,g.hazard_y-g.m[0].y);
+#ifdef PBL_PLATFORM_EMERY
+  if(world.cast.count)world.cast.flash=7;
+#endif
+ }
  if(!g.m[0].hp)g.warning=0;
  else if(!g.warning){
 #ifdef PBL_PLATFORM_EMERY
@@ -579,7 +601,7 @@ static void tick(int dir){
 #endif
           ){
 #ifdef PBL_PLATFORM_EMERY
-  take_damage(world.judgment?(g.maxhp+3)/4:difficulty_damage(3));
+  take_damage(boss_damage(true));
 #else
   g.hp-=3;
 #endif
@@ -620,11 +642,8 @@ static void tick(int dir){
    face_attack(i,g.x-m->x,g.y-m->y);
    int loss=i?1:3,protection=10;
 #ifdef PBL_PLATFORM_EMERY
-   loss=difficulty_damage(loss);
-   if(world.judgment && !i){
-    loss=(g.maxhp*(15+5*world.hard)+99)/100;
-    protection=19-3*world.hard;
-   }
+   loss=i?difficulty_damage(loss):boss_damage(false);
+   if(world.judgment && !i)protection=19-3*world.hard;
    take_damage(loss);
 #else
    g.hp-=loss;

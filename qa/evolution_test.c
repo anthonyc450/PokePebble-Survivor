@@ -97,11 +97,13 @@ static void type_chart(void){
    assert(fire_special(atk));
    assert(100-g.m[1].hp==typed_damage(special_power(atk)+1,damage[atk][def]-4));
   }
-  begin_run(def,(Plan){QUICK,0,0,0},0);
-  g.shot_in=(EnemyShot){.x=-6,.y=0,.dx=60,.element=move_element(atk),.travel=1};
-  enemy_shots();
-  assert(g.maxhp-g.hp==(damage[atk][def]>4?2:1));
-  assert(g.guard==(damage[atk][def]<4?18:12));
+  for(int source=0;source<=1;source++){
+   begin_run(def,(Plan){QUICK,0,0,0},0);
+   g.shot_in=(EnemyShot){.x=-6,.y=0,.dx=60,.element=move_element(atk),.travel=1,.source=source};
+   enemy_shots();
+   assert(g.maxhp-g.hp==(damage[atk][def]>4?2:1)+(source==0));
+   assert(g.guard==(damage[atk][def]<4?18:12));
+  }
  }
  begin_run(3,(Plan){QUICK,0,0,0},0);
  g.m[1]=(Mob){5,0,30};g.rival[1]=2;

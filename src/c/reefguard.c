@@ -442,6 +442,7 @@ static void draw_scene(Layer *l,GContext *c){
  }
 #ifdef PBL_PLATFORM_EMERY
  landscape(c);
+ if(world.cast.count && (g.warning || world.cast.flash))legend_warning(c);
 #else
  meadow(c);
 #endif
@@ -467,7 +468,7 @@ static void draw_scene(Layer *l,GContext *c){
  }
  if(g.warning){
 #ifdef PBL_PLATFORM_EMERY
-  boss_warning(c);
+  if(!world.cast.count)boss_warning(c);
 #else
   GPoint mark=GPoint(cx+g.hazard_x,cy+g.hazard_y);
   graphics_context_set_stroke_color(c,g.warning%2?RED:GColorWhite);
@@ -479,15 +480,16 @@ static void draw_scene(Layer *l,GContext *c){
  bool phasing=g.special.selected==PHANTOM_FORCE && g.special.ttl>6;
  incoming_shot(c);
  if(!phasing)draw_partner(c);
+ bool marked=g.warning && world.cast.count;
  if(g.special.locked_hint){
   draw_notice(c,"Pick a special boon",84,GOLD);
  }else if(g.special.miss || (g.special.ttl && special_life[g.special.selected]-g.special.ttl<7)){
   const char *text=g.special.miss?"No target in range":special_names[g.special.selected];
   draw_notice(c,text,76,MINT);
- }else if(world.slide){
+ }else if(!marked && world.slide){
   snprintf(buf,sizeof buf,"Panel %d, %d",world.col,world.row);
   draw_notice(c,buf,60,GOLD);
- }else if(g.ticks<30 || g.ticks%200<20 || (world.mode==CAVE && world.wait)){
+ }else if(!marked && (g.ticks<30 || g.ticks%200<20 || (world.mode==CAVE && world.wait))){
   const char *hint=scenes[world.map].name;
   if(world.mode==CAVE)hint=world.wait?"Floor cleared":"Candles heal";
   if(expedition())hint=pad_window()?"Hold green pad":"Loot gold crates";
@@ -542,7 +544,8 @@ static void draw_scene(Layer *l,GContext *c){
   const char *action=dodge[hint];
   if(selected_layout(off_wrist)==SIDEWAYS && (hint==1 || hint==2))
    action=hint==1?"Hold L/R":"Tap L/R";
-  snprintf(buf,sizeof buf,"%s   %d.%ds",action,g.warning/10,g.warning%10);
+  if(world.cast.count)action=signatures[world.cast.id].move;
+  snprintf(buf,sizeof buf,"%s%s  %d.%ds",action,world.cast.count && world.cast.second?"+":"",g.warning/10,g.warning%10);
  }
  if(view_turn){
   char status[56],charge[12];

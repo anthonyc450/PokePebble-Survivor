@@ -20,6 +20,13 @@ static void haptic_hit(bool hurt,bool landed){
 static const SpeakerNote impact_notes[]={TRI(82,19),TRI(66,26)};
 static const SpeakerNote hurt_notes[]={TRI(74,48),TRI(67,46),TRI(62,48)};
 static const SpeakerNote warn_notes[]={TRI(76,45),TRI(83,75)};
+// Keep the two-note warning rhythm, varying pitch with the attack effect.
+static const SpeakerNote legend_notes[][2]={
+ [L_SLAM]={TRI(62,45),TRI(69,75)},[L_STAR]={TRI(81,45),TRI(93,75)},
+ [L_FIRE]={TRI(74,45),TRI(82,75)},[L_WATER]={TRI(69,45),TRI(76,75)},
+ [L_LEAF]={TRI(72,45),TRI(77,75)},[L_DARK]={TRI(65,45),TRI(71,75)},
+ [L_ZAP]={TRI(80,45),TRI(89,75)}
+};
 static const SpeakerNote level_notes[]={TRI(72,70),TRI(76,70),TRI(79,70),TRI(84,70),TRI(88,70),TRI(91,100)};
 static const SpeakerNote win_notes[]={TRI(72,65),TRI(76,65),TRI(79,65),TRI(84,65),TRI(88,65),TRI(91,170)};
 static const SpeakerNote loss_notes[]={TRI(72,130),TRI(69,130),TRI(65,130),TRI(60,180)};
@@ -55,7 +62,10 @@ static void hit_feedback(bool hurt, bool landed){
  else if(g.mode==LOST)play_cue(loss_notes,4,68,6);
  else if(hurt)play_cue(hurt_notes,3,100,2);
  else if(g.mode==BOOST)play_cue(level_notes,6,65,5);
- else if(g.warning && g.warning==world.windup)play_cue(warn_notes,2,65,2);
+ else if(g.warning && g.warning==world.windup){
+  const SpeakerNote *notes=world.cast.count?legend_notes[signatures[world.cast.id].fx]:warn_notes;
+  play_cue(notes,2,65,2);
+ }
  else if(landed && !audio_wait)play_cue(impact_notes,2,47,1);
 #endif
 }

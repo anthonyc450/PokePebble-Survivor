@@ -79,14 +79,14 @@ static void graphics_draw_line(GContext*c,GPoint a,GPoint b){
 static void graphics_draw_circle(GContext*c,GPoint a,int r){assert(r>=0);c->hash=c->hash*33u+a.x+a.y+r;}
 #define graphics_fill_circle graphics_draw_circle
 enum {RESOURCE_ID_ENCOUNTERS,RESOURCE_ID_LEVELS,RESOURCE_ID_SPECIALS,RESOURCE_ID_SCENERY,RESOURCE_ID_ACTORS,
- RESOURCE_ID_EVOLUTIONS,RESOURCE_ID_EVO_FX,RESOURCE_ID_SMALL_ACTORS,RESOURCE_ID_SMALL_EVOLUTIONS,RESOURCE_COUNT};
+ RESOURCE_ID_EVOLUTIONS,RESOURCE_ID_EVO_FX,RESOURCE_ID_SMALL_ACTORS,RESOURCE_ID_SMALL_EVOLUTIONS,RESOURCE_ID_LEGEND_FX,RESOURCE_COUNT};
 typedef int ResHandle;
 #define resource_get_handle(x) (x)
 static int reads[RESOURCE_COUNT];
 static uint64_t special_records;
 static size_t resource_load_byte_range(int id,size_t offset,void*p,size_t length){
  static const char *files[]={"resources/encounters.bin","resources/levelpack.bin","resources/specials.bin","resources/scenery.bin","resources/actors.bin",
-  "resources/evolutions.bin","resources/evo-fx.bin","resources/small-actors.bin","resources/small-evolutions.bin"};
+  "resources/evolutions.bin","resources/evo-fx.bin","resources/small-actors.bin","resources/small-evolutions.bin","resources/legend-fx.bin"};
  static uint8_t bytes[RESOURCE_COUNT][256*1024];static size_t sizes[RESOURCE_COUNT];
  assert(id>=0&&id<RESOURCE_COUNT);
  if(!sizes[id]){

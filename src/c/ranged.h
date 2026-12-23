@@ -70,7 +70,7 @@ static void enemy_shots(void){
    if(range2(x-g.x,y-g.y)<=8*8){
     if(!g.guard){
      int advantage=matchup(p->element,move_element(g.hero));
-     take_damage(typed_damage(1,advantage));
+    take_damage(typed_damage(1,advantage)+(p->source==0));
      g.guard=advantage<0?18:12;g.flash=4;
     }
     p->travel=0;return;

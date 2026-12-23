@@ -83,16 +83,16 @@ static void test_warning(void){
   if(dodge){move_hero(0,-10);move_hero(0,-10);}
   for(int i=0;i<19;i++)tick(0);
   assert(g.warning==1 && g.hp==g.maxhp);
-  tick(0);assert(!g.warning && g.hp==g.maxhp-(dodge?0:3));
+  tick(0);assert(!g.warning && g.hp==g.maxhp-(dodge?0:4));
  }
  puts("Fixed boss warnings, alternating dodge directions, timing and damage passed");
 }
 static void test_leveling(void){
  encounter_setup();g.xp=35;collect();
- assert(g.mode==BOOST && g.level==2 && g.xp==28);
+ assert(g.mode==BOOST && g.level==2 && g.xp==25);
  choose(2);
- for(int t=1;t<40;t++){collect();assert(g.mode==RUN && g.xp==28);}
- collect();assert(g.mode==BOOST && g.level==3 && g.xp==19);
+ for(int t=1;t<60;t++){collect();assert(g.mode==RUN && g.xp==25);}
+ collect();assert(g.mode==BOOST && g.level==3 && g.xp==13);
  for(int mode=0;mode<MODES;mode++){
   begin_run(0,(Plan){mode,0,0,0},0);
   int prev=0;
@@ -107,7 +107,7 @@ static void test_leveling(void){
   else assert(!g.m[0].hp);
  }
  assert(g.finale && g.boss_hp==420);
- puts("XP thresholds, overflow, four-second draft spacing and six 35-second waves passed");
+ puts("XP thresholds, overflow, six-second draft spacing and six 35-second waves passed");
 }
 // One horizontal hold and up to four taps in either order. Reserve
 // 300 ms for reaction, 300 ms for hold recognition and 200 ms per tap.

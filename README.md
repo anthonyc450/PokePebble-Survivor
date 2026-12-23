@@ -1,6 +1,6 @@
 <img src="media/banner.png" width="100%" alt="PokePebble Survivor — Pikachu and Gengar face off across a forest clearing with Bulbasaur, Charmander and Squirtle.">
 
-# PokePebble Survivor 4.4
+# PokePebble Survivor 4.5
 
 PokéTide by Mnilax (https://x.com/Mnilax). Original repository: https://github.com/Mnilax/poketide
 
@@ -8,7 +8,7 @@ PokéTide by Mnilax (https://x.com/Mnilax). Original repository: https://github.
 
 Judgment is one of 13 solo modes in this free, offline arena survival game for Pebble Time 2. Your partner attacks automatically. You steer through the swarm, collect XP and decide when to unleash a special. Other supported Pebbles run the compact game.
 
-[Get it on the Pebble Appstore](https://apps.repebble.com/15b1ad4fadd44e7b89ae8a56) · [Download 4.4 for sideloading](https://github.com/anthonyc450/PokePebble-Survivor/releases/download/v4.4.0/PokePebble-Survivor-4.4.0.pbw) · [Download the 4.2 trailer (MP4)](https://github.com/anthonyc450/PokePebble-Survivor/raw/refs/heads/main/media/gameplay.mp4) · [Sprite credits](resources/encounters-credits.md)
+[Get it on the Pebble Appstore](https://apps.repebble.com/15b1ad4fadd44e7b89ae8a56) · [Download 4.5 for sideloading](https://github.com/anthonyc450/PokePebble-Survivor/releases/download/v4.5.0/PokePebble-Survivor-4.5.0.pbw) · [Download the 4.2 trailer (MP4)](https://github.com/anthonyc450/PokePebble-Survivor/raw/refs/heads/main/media/gameplay.mp4) · [Sprite credits](resources/encounters-credits.md)
 
 | 4.2 gameplay trailer | Wrist Mode | Off Wrist Mode |
 |:--:|:--:|:--:|
@@ -22,7 +22,15 @@ Judgment is one of 13 solo modes in this free, offline arena survival game for P
 - **Build a move set.** Combine up to four automatic moves and unlock special attacks from a pool of 16. Chain Thunderbolt through a crowd or cut off a pursuit with Avalanche.
 - **Play upright or sideways.** Wrist Mode and Off Wrist Mode remember separate button layouts. Adjust the speaker volume and toggle vibration in Settings.
 
-## What's new in 4.4
+## What’s new in 4.5
+
+On Pebble Time 2, **[31 legendary bosses](BOSSES.md) each have a signature attack**. Dodge Zacian’s crossing blades, slip between Kyogre’s waves and watch for Arceus’s nova. Seven sound cues and animated effects help you spot attacks. A **+** beside the move name signals phase two at half health, or after 45 seconds against Arceus.
+
+- **Bosses hit harder.** Standard ground strikes deal 4 HP, rising to 5 in phase two. Add 1 HP at +2 or +3 difficulty. Boss contact normally costs 4 HP. Mega, deep cave floors and Judgment have their own scaling.
+- **Upgrades take longer.** Ordinary choices are at least six seconds apart. In Legendary Rift, earn choices at 70%, 50%, 30% and 15% boss health, at least four seconds apart. Judgment grants one survival XP per second.
+- **Other supported Pebbles** keep the compact 4.4 gameplay.
+
+## Changes in 4.4
 
 Bosses and minibosses stay clear of the health and XP bars. Messages move to an open part of the arena so you can see your partner and the boss during attacks. At the edge of the field, only the artwork moves inward. Hitboxes, movement, attacks and difficulty are unchanged.
 
@@ -150,13 +158,13 @@ On Pebble Time 2, wild starters can fire attacks of their own type. Watch for th
 
 Standard starts with no modifiers. Each of up to three altar levels adds 15% enemy density, 10% enemy HP and 20% coins in eligible modes. Quick Play +3 uses the regular enemy HP adjustment described above. The 10 Hz clock rounds spawn intervals. Stand on a red altar for two seconds to raise the tier during a run. Daily fixes the setup. Some modes replace normal gold or spawn rules.
 
-Long runs now increase enemy strength past the first eight minutes. The first six tiers begin at 0, 75, 150, 240, 340 and 450 seconds. Later waves keep growing in strength while the spawn rate stays bounded. XP costs rise more steeply after level 12. Collecting a large group of drops banks the extra XP and gives you at least four seconds of combat between ordinary upgrade cards. The footer shows a countdown if another level is already earned. Standalone rifts use boss-health milestones.
+Long runs now increase enemy strength past the first eight minutes. The first six tiers begin at 0, 75, 150, 240, 340 and 450 seconds. Later waves keep growing in strength while the spawn rate stays bounded. XP costs rise more steeply after level 12. Collecting a large group of drops banks the extra XP and gives you at least six seconds of combat between ordinary upgrade cards. The footer shows a countdown if another level is already earned. Standalone rifts use boss-health milestones.
 
 ### Dodging
 
-Bosses mark the ground before they strike. A two-note cue and a countdown give you 1.8 to 2 seconds to move. Get outside a circle or a diagonal strip. Move sideways out of vertical lanes and up or down out of horizontal lanes. The on-screen dodge prompt follows the saved control layout. The marks stay at the original target even when you move. The final boss cycles through all four shapes and shortens the time between warnings as its health drops.
+Bosses mark the ground before they strike. A two-note cue and a countdown give you 1.8 to 2 seconds to move. Leave every marked area. Move sideways out of vertical lanes and up or down out of horizontal lanes. The marks stay at the original target even when you move. The Quick Play final boss cycles through four shapes and shortens the time between warnings as its health drops.
 
-Some wild enemies stop and charge a ranged attack for 1.2 seconds. Four small markers show where the shot is aimed. The red ring distinguishes an incoming projectile. It travels along the original aim and stops at trees, rocks and water. Move off that line or interrupt the shooter before launch. Only one enemy shot can be active. Enemies use their PokéTide types, including poison for Zubat, flying for the regional birds, grass for Smoliv and fire for Numel. Rift bosses use the selected element. A shot costs 1 HP, or 2 HP if your partner is weak to it. Resisting a shot extends protection after a hit from 1.2 to 1.8 seconds.
+Some wild enemies stop and charge a ranged attack for 1.2 seconds. Four small markers show where the shot is aimed. The red ring distinguishes an incoming projectile. It travels along the original aim and stops at trees, rocks and water. Move off that line or interrupt the shooter before launch. Only one enemy shot can be active. Enemies use their PokéTide types, including poison for Zubat, flying for the regional birds, grass for Smoliv and fire for Numel. Rift bosses use the selected element. A regular shot costs 1 HP, or 2 HP if your partner is weak to it. Boss shots cost 2 or 3 HP respectively. Resisting a shot extends protection after a hit from 1.2 to 1.8 seconds.
 
 Automatic attacks now take 0.1 to 0.2 seconds longer between shots at rank 1. Rank and haste bonuses still shorten those intervals. Special attacks retain their separate 12-second recharge.
 
@@ -169,8 +177,8 @@ Automatic attacks now take 0.1 to 0.2 seconds longer between shots at rank 1. Ra
 - Mega Mode keeps your chosen partner and grants two starting moves. On Ready, Up or Down toggles an optional alternate appearance for this run. This leaves your moves and power unchanged. Enemy strength rises from double to triple over 25 minutes.
 - Gengar's Cave uses three waves per floor, darkness and six healing candles. Defeat Gengar on floor seven and continue through endless floors.
 - Amber Ebb and Shore Expedition are local extraction variants in the Drowned Vale and on the coast. Collect gold crates. Reach the green pad near the lower center at minutes 3, 7, 11, 15 or 18. Stay for five seconds, or eight in the last window. Only successful evacuation banks your haul. The run closes at 20:30.
-- Legendary Rift gives you two minutes to defeat a legendary. In the standalone fight, the boss awards level-up choices when its health reaches 80%, 60%, 40% and 20%. The fourth choice brings your first evolution. Charm and Circle Throw need smaller enemies, so they stay out of the standalone draft. During eligible runs a blue rift can take you to a temporary fight and then return you to your previous panel with your evolution and boons intact.
-- Judgment starts in the ruins. Arceus is invincible. Survive its attacks and incoming legendaries. Standalone Judgment grants one XP per second plus a bonus every four seconds until level 10. From Standard through +3, Arceus takes 6, 7, 8 or 9 steps every two seconds. Summons arrive every 6.5, 5.8, 5.1 or 4.4 seconds while space is available. Contact with Arceus costs 15%, 20%, 25% or 30% of maximum HP, rounded up. Protection after contact lasts 1.9, 1.6, 1.3 or 1.0 seconds. Judgment finales after a long run retain their faster chase and summon schedule.
+- Legendary Rift gives you two minutes to defeat a legendary. In the standalone fight, the boss awards level-up choices when its health reaches 70%, 50%, 30% and 15%. The XP bar tracks damage toward the next choice. Each choice requires at least four seconds of active play after the previous one. The fourth choice brings your first evolution. Charm and Circle Throw need smaller enemies, so they stay out of the standalone draft. During eligible runs a blue rift can take you to a temporary fight and then return you to your previous panel with your evolution and boons intact.
+- Judgment starts in the ruins. Arceus is invincible. Survive its attacks and incoming legendaries. Standalone Judgment grants one XP per second. With no kills, the first two upgrades arrive after 7 and 16 seconds. From Standard through +3, Arceus takes 6, 7, 8 or 9 steps every two seconds. Summons arrive every 6.5, 5.8, 5.1 or 4.4 seconds while space is available. Contact with Arceus costs 20%, 25%, 30% or 35% of maximum HP, rounded up with a minimum of 3 HP. Ground strikes cost at least 33% in phase one and 40% in phase two. Protection after contact lasts 1.9, 1.6, 1.3 or 1.0 seconds. Judgment finales after a long run retain their faster chase and summon schedule.
 - Fusion starts with two partners' signature moves. This is an offline interpretation of the Fusion event. It does not redeem cosmetic skins.
 - Training runs without Lab payouts. Random rolls both a partner and region.
 
@@ -196,6 +204,7 @@ gcc -Iqa -O2 qa/art_test.c -o build/art_test && build/art_test
 gcc -Iqa -O2 qa/rotation_test.c -o build/rotation_test && build/rotation_test
 gcc -Iqa -O2 qa/facing_test.c -o build/facing_test && build/facing_test
 gcc -Iqa -O2 qa/visibility_test.c -o build/visibility_test && build/visibility_test
+gcc -Iqa -O2 qa/legendary_test.c -o build/legendary_test && build/legendary_test
 gcc -Iqa -O2 qa/rivals_test.c -o build/rivals_test && build/rivals_test
 gcc -Iqa -O2 qa/evolution_test.c -o build/evolution_test && build/evolution_test
 gcc -Iqa -O2 qa/release41_test.c -o build/release41_test && build/release41_test
@@ -218,6 +227,8 @@ For a separate Time 2 test installation, run `python3 qa/time2_playtest.py build
 `python3 qa/playtest.py` installs the release on the Emery emulator and uses the buttons to exercise all modes, saving screens under `build/`. For a controlled recording, run `python3 preview.py --specials`, build inside `build/preview`, then run `python3 qa/capture.py` and `python3 qa/recording.py` from the main project. This separate demo uses a different app ID, fixed enemy positions and a shortened Metal Burst charge. To record incoming fire, replace `--specials` with `--ranged` and pass `--ranged` to the capture and recording scripts too.
 
 ## Artwork
+
+For 4.5, run `.\legend_art.ps1 -Archive D:\poketide-main.zip` in PowerShell to rebuild `resources/legend-fx.bin`. The compiler reads the frame catalogue from `js/data/vfx-sheets.js` and samples 38 frames from seven PokéTide sheets in `assets/vfx/`. Each 16 × 16 frame uses a four-bit palette. The sheets cover boss slam, boss firework, fire, water, grass, darkburst and zap. See the [PixelFX credits](resources/pixelfx-NOTICE.md) and [license](resources/pixelfx-LICENSE).
 
 [SpriteCollab](https://github.com/PMDCollab/SpriteCollab) art from the supplied PokéTide archive is used under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Noncommercial use only. Idle frames were cropped and converted to Pebble colors and monochrome. The encoded frames are included in src/c/art.h.
 

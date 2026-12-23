@@ -25,12 +25,12 @@ static void moves_and_stats(void){
 }
 static void judgment_rules(void){
  const int gap[]={65,58,51,44},step_count[]={6,7,8,9};
- const int contact[]={3,4,5,6},guard[]={19,16,13,10};
+ const int contact[]={4,5,6,7},guard[]={19,16,13,10};
  for(int h=0;h<4;h++){
   begin_run(1,(Plan){JUDGMENT,0,0,h},0);routes();
   int hp=g.boss_hp;
   for(int i=1;i<=gap[h];i++){
-   tide();assert(g.xp==i/10+i/40 && live_count()==2);
+   tide();assert(g.xp==i/10 && live_count()==2);
   }
   assert(g.m[1].hp==(12*(100+10*h)+50)/100);
   assert(g.m[1].hp==g.max_enemy[1]);
@@ -71,7 +71,7 @@ static void preserve_boss(void){
     assert(g.warning==20-phase && world.rest+g.warning==38-4*phase);
    }
    clear_field();boss_at(420);g.m[0].y=g.y;g.m[0].x=g.x;
-   tick(0);assert(g.hp==g.maxhp-3 && g.guard==10);
+   tick(0);assert(g.hp==g.maxhp-4 && g.guard==10);
   }
  }
  puts("All Rift types, temporary fights and Quick Play boss HP, timing, telegraphs and damage passed.");

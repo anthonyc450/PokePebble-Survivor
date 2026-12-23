@@ -25,7 +25,7 @@ static bool cross_panel(int dx,int dy){
  }
  for(int i=0;i<12;i++)if(g.bolts[i].ttl){g.bolts[i].x-=sx;g.bolts[i].y-=sy;}
  if(g.meteor){g.mx-=sx;g.my-=sy;}
- if(g.warning){g.hazard_x-=sx;g.hazard_y-=sy;}
+ if(g.warning || world.cast.flash){g.hazard_x-=sx;g.hazard_y-=sy;}
  for(int i=0;i<HEALTH+8;i++){
   Effect *e=i<HEALTH?&g.bursts[i]:&g.impacts[i-HEALTH];
   if(e->ttl){

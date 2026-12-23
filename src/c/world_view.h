@@ -118,7 +118,7 @@ static void special_hud(GContext *c,const char *stats){
  Special *s=&g.special;
  int y=cy+FIELD+3;
  graphics_context_set_text_color(c,GOLD);
- bool tight=strlen(stats)>17;
+ bool tight=strlen(stats)>17 || (g.warning && world.cast.count);
  graphics_draw_text(c,stats,fonts_get_system_font(tight?FONT_KEY_GOTHIC_14_BOLD:SMALL),GRect(5,y+(tight?2:0),137,21),
                     GTextOverflowModeTrailingEllipsis,GTextAlignmentLeft,NULL);
  if(!has_special(s->selected)){
@@ -346,6 +346,7 @@ static void enemy_sprite(GContext *c,int i){
  }else if(world.map>0 && world.map<12)art=54+world.map+(g.kind[i]==5?12:0);
  draw_enemy_actor(c,i,art>=0?BASE_ACTORS+art:g.kind[i]);
 }
+#include "legend_view.h"
 static void boss_warning(GContext *c){
  GColor color=g.warning<=5?RED:(g.warning/3)%2?GOLD:GColorWhite;
  int x=g.hazard_x,y=g.hazard_y;

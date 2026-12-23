@@ -26,10 +26,12 @@ static const Scene scenes[]={
 };
 typedef struct {int mode,region,type,hard;} Plan;
 static Plan plan;
+#include "legend.h"
 typedef struct {
  int mode,map,home,type,hard,elapsed,phase,remaining,hold,altar,candles,loot;
  int portal,rift,return_x,return_y,round,wait,pattern,weather,bonus;
  int volley,attack,windup,rest,last_shot;
+ LegendCast cast;
  bool judgment,cycling,travel;
  int col,row,slide;
  uint32_t seed;
@@ -107,7 +109,22 @@ static int boss_art(void){
  if(world.mode==QUICK && !world.rift)return -1;
  return world.map;
 }
+// Test a short, legal escape on either control layout. Twenty pixels is
+// two taps or five held steps. The narrowest solid footprint spans 23px,
+// so an axis-aligned segment this short cannot skip an entire obstacle.
+static bool cast_escape(const LegendCast *c){
+ bool open=panels_open();
+ for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+  int x=g.x+20*i,y=g.y+20*j;
+  if(!i && !j)continue;
+  if(open?!on_screen(x,y):(abs(x)>LIMIT_X || abs(y)>LIMIT_Y))continue;
+  if(legend_hits(c,20*i,20*j) || blocked(x,y))continue;
+  if(!i || !j || !blocked(g.x,y) || !blocked(x,g.y))return true;
+ }
+ return false;
+}
 static void reset_boss(void){
+ world.cast=(LegendCast){0};
  world.attack=world.pattern;world.volley=0;world.windup=0;
  world.last_shot=0;
  world.rest=world.judgment?20:12;
@@ -118,11 +135,25 @@ static void start_warning(void){
  int phase=(3*g.m[0].hp<=2*g.boss_hp)+(3*g.m[0].hp<=g.boss_hp);
  int n=world.volley++;
  bool tutorial=world.mode==QUICK && g.wave==2 && !g.finale;
- // Save the shape and center until impact. The first miniboss teaches
- // the circle. Later fights alternate directions and speed up at low HP.
- if(tutorial)world.attack=0;
- else if(world.judgment || g.finale)world.attack=(world.pattern+n)%4;
+ int id=boss_art();
+ world.cast=(LegendCast){0};
+ // Lock the shape, phase and centre until impact.
+ if((unsigned)id<=RUINS){
+  // Arceus is invulnerable. Advance its pattern on active time instead.
+  bool second=world.judgment?world.phase>=450:2*g.m[0].hp<=g.boss_hp;
+  compose_cast(&world.cast,id,n,second);
+  // Remove outer strikes first when terrain closes the last dodge route.
+  while(world.cast.count>1 && !cast_escape(&world.cast))world.cast.count--;
+  if(world.cast.count==1 && !cast_escape(&world.cast))
+   world.cast.zone[0]=(Strike){0,0,L_DISC,10};
+  int kind=world.cast.zone[0].kind;
+  world.attack=kind==L_COLUMN?1:kind==L_WAVE?2:(kind==L_SLASH||kind==L_BACKSLASH)?3:0;
+ }else if(tutorial)world.attack=0;
+ else if(g.finale)world.attack=(world.pattern+n)%4;
  else world.attack=(world.pattern+(n%2?(1+n/2%3):0))%4;
+ // Snapshot the damage phase for ordinary bosses too. Crossing half HP
+ // after the warning starts must never make that cast stronger.
+ if(!world.cast.count)world.cast.second=2*g.m[0].hp<=g.boss_hp;
  world.windup=tutorial?20:20-phase;
  int period=tutorial?44:(g.finale?38:43)-4*phase;
  world.rest=period-world.windup;
@@ -130,6 +161,7 @@ static void start_warning(void){
  g.hazard_x=g.x;g.hazard_y=g.y;
 }
 static bool in_warning(void){
+ if(world.cast.count)return legend_hits(&world.cast,g.x-g.hazard_x,g.y-g.hazard_y);
  int dx=abs(g.x-g.hazard_x),dy=abs(g.y-g.hazard_y);
  switch(hazard()){
   case 1:return dx<10 || abs(dx-52)<10;
@@ -143,4 +175,21 @@ static int difficulty_damage(int loss){
  if(world.mode==MEGA)return (loss*mega_scale()+50)/100;
  if(world.mode==CAVE && g.wave>21)return loss+minval(9,(g.wave-21)/12);
  return loss;
+}
+static int boss_damage(bool ground){
+ // Heavier hits, same warning time and invulnerability. Retain Mega
+ // and deep-cave scaling, but leave a full-health player at least 1 HP.
+ int loss=difficulty_damage(3)+1;
+ if(ground){
+  loss+=world.cast.second+(world.hard>=2);
+  if(world.judgment){
+   int percent=world.cast.second?40:33;
+   int scaled=(g.maxhp*percent+99)/100;
+   if(scaled>loss)loss=scaled;
+  }
+ }else if(world.judgment){
+  loss=(g.maxhp*(20+5*world.hard)+99)/100;
+  if(loss<3)loss=3;
+ }
+ return minval(loss,g.maxhp-1);
 }

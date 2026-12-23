@@ -11,7 +11,7 @@ static void boot_special(int hero,int mode){
 }
 static void next_draft(void){
  g.xp=xp_needed();
- for(int t=0;t<=40 && g.mode==RUN;t++)collect();
+ for(int t=0;t<=60 && g.mode==RUN;t++)collect();
  assert(g.mode==BOOST);
 }
 static void earn(int id){
@@ -151,19 +151,23 @@ int main(void){
  puts("Passing boons, partner rotation, independent ranks, rank caps and last card passed");
  for(int hard=0;hard<4;hard++)for(int t=0;t<18;t++){
   begin_run(2,(Plan){RIFT,0,t,hard},20319);
-  int threshold=(g.boss_hp+4)/5;
-  hit(0,threshold-1);collect();assert(g.mode==RUN && !g.xp);
+  int threshold=g.boss_hp-g.boss_hp*70/100;
+  hit(0,threshold-1);collect();assert(g.mode==RUN && g.xp==xp_needed()-1);
   hit(0,1);collect();assert(g.mode==BOOST && g.level==2 && !has_special(HYDRO_PUMP));
   choose(2);assert(has_special(HYDRO_PUMP) && !has_special(HEAT_WAVE));
   hit(0,1);collect();assert(g.mode==RUN && !g.xp);
-  hit(0,g.m[0].hp-3*g.boss_hp/5);collect();
+  hit(0,g.m[0].hp-g.boss_hp/2);
+  for(int t=1;t<39;t++){collect();assert(g.mode==RUN);}
+  collect();
   assert(g.mode==BOOST && g.level==3 && g.offers[2]==BOON_BASE+ROLLOUT);
   choose(2);
-  hit(0,g.m[0].hp-2*g.boss_hp/5);collect();
+  hit(0,g.m[0].hp-g.boss_hp*30/100);
+  for(int t=0;t<40;t++)collect();
   assert(g.mode==BOOST && g.level==4 && g.offers[2]==BOON_BASE+TAILWIND);
   choose(2);
   int hp=g.maxhp;
-  hit(0,g.m[0].hp-g.boss_hp/5);collect();
+  hit(0,g.m[0].hp-g.boss_hp*15/100);
+  for(int t=0;t<40;t++)collect();
   assert(g.mode==BOOST && g.level==5 && g.maxhp==hp+1 && growth(g.level)==1);
   choose(2);hit(0,1);collect();assert(g.mode==RUN && !g.xp);
  }
@@ -176,10 +180,10 @@ int main(void){
   }
  }
  begin_run(0,(Plan){JUDGMENT,0,0,0},20319);
- for(int n=1;n<=120;n++){
+ for(int n=1;n<=160;n++){
   tide();collect();
-  // Standalone Judgment gives an extra XP at each 40th tick below level 10.
-  if(n==40 || n==100){assert(g.mode==BOOST);choose(2);}
+  // Without kills the first two cards cost seven and nine survival seconds.
+  if(n==70 || n==160){assert(g.mode==BOOST);choose(2);}
   assert(g.mode==RUN);
  }
  assert(g.level==3 && has_special(HEAT_WAVE) && has_special(VENOSHOCK));
