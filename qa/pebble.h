@@ -58,7 +58,8 @@ enum {ACCEL_SAMPLING_10HZ=10,GBitmapFormat8Bit=1};
 #define accel_data_service_unsubscribe() do{assert(accel_refs==1);accel_refs--;}while(0)
 #define graphics_capture_frame_buffer(ctx) (&fake_frame)
 #define gbitmap_get_bounds(im) GRect(0,0,200,228)
-#define gbitmap_get_data(im) (&framebuffer[0][0])
+// The SDK exposes the complete bitmap as one byte buffer.
+#define gbitmap_get_data(im) ((uint8_t *)&framebuffer)
 #define gbitmap_get_bytes_per_row(im) 200
 #define gbitmap_get_format(im) GBitmapFormat8Bit
 #define graphics_release_frame_buffer(c,im) ((void)0)

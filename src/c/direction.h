@@ -208,9 +208,19 @@ static void draw_actor(GContext *c,int actor,int x,int y,FacingFrame f,int scale
  int row=rows[f.dir];
  draw_packed(c,load_pose(actor,f.pose,abs(row)),x,y,scale,row<0);
 }
+// Keep one clear pixel next to the HUD. Use the same envelope throughout
+// a walk or attack so a change of pose cannot shift the sprite's center.
+static int boss_view_y(void){
+ return clamp_axis(g.m[0].y,FIELD-1-BOSS_PIXELS/2);
+}
 static void draw_enemy_actor(GContext *c,int i,int native){
  // Slot zero is reserved for the active boss or miniboss in every mode.
- draw_actor(c,enemy_actor(i,native),g.m[i].x,g.m[i].y,enemy_frame(i),i==0?FIT_BOSS:1);
+ int x=g.m[i].x,y=g.m[i].y;
+ if(!i){
+  x=clamp_axis(x,cx-2-BOSS_PIXELS/2);
+  y=boss_view_y();
+ }
+ draw_actor(c,enemy_actor(i,native),x,y,enemy_frame(i),i==0?FIT_BOSS:1);
 }
 #ifdef PBL_PLATFORM_EMERY
 static bool alternate_mega;

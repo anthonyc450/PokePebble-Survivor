@@ -223,6 +223,35 @@ static void meadow(GContext *c){
 #include "world_view.h"
 #endif
 #include "evolution_view.h"
+// Reserve the full height of either actor even while its animation narrows.
+// If they occupy opposite edges, the band between them is always clear.
+#ifdef PBL_PLATFORM_EMERY
+enum { NOTICE_H=22, NOTICE_TOP=-FIELD+5 };
+#else
+enum { NOTICE_H=20, NOTICE_TOP=-FIELD+1 };
+#endif
+static bool notice_clear(int y){
+ // Partner frames are at most 21 pixels. Allow one clear row.
+ if(g.y>=y-11 && g.y<y+NOTICE_H+11)return false;
+ if(!g.m[0].hp)return true;
+#ifdef PBL_PLATFORM_EMERY
+ if(!on_screen(g.m[0].x,g.m[0].y))return true;
+#endif
+ int boss=boss_view_y(),margin=BOSS_PIXELS/2+1;
+ return boss<y-margin || boss>=y+NOTICE_H+margin;
+}
+static int notice_y(void){
+ if(notice_clear(NOTICE_TOP))return NOTICE_TOP;
+ if(notice_clear(FIELD-NOTICE_H))return FIELD-NOTICE_H;
+ return -NOTICE_H/2;
+}
+static void draw_notice(GContext *c,const char *text,int half_width,GColor ink){
+ int y=notice_y();
+ box(c,-half_width,y,2*half_width,NOTICE_H,SEA);
+ graphics_context_set_text_color(c,ink);
+ graphics_draw_text(c,text,fonts_get_system_font(SMALL),GRect(0,cy+y,2*cx,NOTICE_H),
+                    GTextOverflowModeTrailingEllipsis,GTextAlignmentCenter,NULL);
+}
 static void draw_scene(Layer *l,GContext *c){
  char buf[40];
  box(c,-cx,-cy,2*cx,2*cy,SEA);
@@ -450,16 +479,14 @@ static void draw_scene(Layer *l,GContext *c){
  bool phasing=g.special.selected==PHANTOM_FORCE && g.special.ttl>6;
  incoming_shot(c);
  if(!phasing)draw_partner(c);
- // Keep the panel and attack banner away from the player at the top edge.
- int notice=g.y<-48?FIELD-27:-FIELD+5;
  if(g.special.locked_hint){
-  box(c,-84,notice,168,22,SEA);label(c,"Pick a special boon",notice,SMALL,GOLD);
+  draw_notice(c,"Pick a special boon",84,GOLD);
  }else if(g.special.miss || (g.special.ttl && special_life[g.special.selected]-g.special.ttl<7)){
   const char *text=g.special.miss?"No target in range":special_names[g.special.selected];
-  box(c,-76,notice,152,22,SEA);label(c,text,notice,SMALL,MINT);
+  draw_notice(c,text,76,MINT);
  }else if(world.slide){
   snprintf(buf,sizeof buf,"Panel %d, %d",world.col,world.row);
-  box(c,-60,notice,120,22,SEA);label(c,buf,notice,SMALL,GOLD);
+  draw_notice(c,buf,60,GOLD);
  }else if(g.ticks<30 || g.ticks%200<20 || (world.mode==CAVE && world.wait)){
   const char *hint=scenes[world.map].name;
   if(world.mode==CAVE)hint=world.wait?"Floor cleared":"Candles heal";
@@ -467,7 +494,7 @@ static void draw_scene(Layer *l,GContext *c){
   if(world.portal)hint="Blue rift open";
   if(world.rift)hint=types[world.map-TYPE_BASE];
   if(g.ticks>=15 && g.ticks<30)hint=has_special(g.special.selected)?"Hold SELECT for special":"Boons unlock specials";
-  box(c,-83,notice,166,22,SEA);label(c,hint,notice,SMALL,GOLD);
+  draw_notice(c,hint,83,GOLD);
  }
 #else
  draw_partner(c);
@@ -476,8 +503,7 @@ static void draw_scene(Layer *l,GContext *c){
   else if(g.wave==4)snprintf(buf,sizeof buf,"Dodge rings!");
   else if(g.ticks<35)snprintf(buf,sizeof buf,"SELECT  Moves");
   else snprintf(buf,sizeof buf,"Wave %d",g.wave);
-  box(c,-51,-FIELD+6,102,FIELD==89?24:18,SEA);
-  label(c,buf,-FIELD+6,SMALL,GOLD);
+  draw_notice(c,buf,51,GOLD);
  }
 #endif
  box(c,-cx,-cy,2*cx,cy-FIELD,SEA);
