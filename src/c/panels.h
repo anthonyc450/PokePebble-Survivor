@@ -76,6 +76,13 @@ static bool chase_panel(Mob *m){
  }else{
   m->x+=(u>x)-(u<x);m->y+=(v>y)-(v<y);
  }
- if(on_screen(m->x,m->y))waypoint[m-g.m]=entry_cell(m);
+ if(on_screen(m->x,m->y)){
+  // The old panel routes toward the doorway. If the new shore is
+  // solid, stay one pixel outside and keep following the exit field.
+  if(blocked(m->x,m->y)){
+   if(dx)m->x=dx>0?-101:100;
+   else m->y=dy>0?-91:90;
+  }else waypoint[m-g.m]=entry_cell(m);
+ }
  return true;
 }

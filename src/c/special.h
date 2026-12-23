@@ -14,7 +14,7 @@ static int next_special(int current,int dir){
 }
 static int special_at_rank(int id,int rank){
  static const uint8_t base[]={9,3,14,8,7,12,9,13,2,6,10,3,10,11,3,8};
- return base[id]+rank-1;
+ return growth_power(base[id]+rank-1);
 }
 static int special_power(int id){
  return has_special(id)?special_at_rank(id,g.rank[BOON_BASE+id]):0;
@@ -52,15 +52,14 @@ static bool fire_special(int id){
  *s=(Special){.selected=id,.cool=RECHARGE,.ttl=special_life[id]};
  s->x[0]=g.x;s->y[0]=g.y;
  int dx=g.m[target].x-g.x,dy=g.m[target].y-g.y;
- g.shot=2;g.cast_move=id;
- g.cast_dir=abs(dx)>abs(dy)?(dx<0?1:3):(dy<0?2:0);
+ if(id==HYDRO_PUMP && !dx && !dy)dy=-1;
+ face_cast(HEALTH+id,dx,dy);
  if(id>=VENOSHOCK){
   start_pack_move(target,dx,dy);
  }else if(id==HEAT_WAVE || id==LEAF_STORM){
   special_sweep(id);
  }else if(id==HYDRO_PUMP){
   // Project a 26-pixel-wide jet along the nearest enemy's direction.
-  if(!dx && !dy)dy=-1;
   int scale=abs(dx)>abs(dy)?abs(dx):abs(dy);
   s->x[1]=g.x+dx*270/scale;s->y[1]=g.y+dy*270/scale;
   for(int i=0;i<COUNT;i++){

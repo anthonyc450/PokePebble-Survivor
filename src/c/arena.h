@@ -126,7 +126,8 @@ static void move_hero(int dx,int dy){
   g.y=y;
  }
  if(g.x!=oldx || g.y!=oldy){
-  g.facing=g.x!=oldx?(dx<0?1:3):(dy<0?2:0);
+  // A panel crossing wraps the coordinates but keeps the input direction.
+  g.facing=heading(g.x!=oldx?dx:0,g.y!=oldy?dy:0,g.facing);
   g.moving=3;
  }
 }

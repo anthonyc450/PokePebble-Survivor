@@ -49,6 +49,9 @@ static void boon_view(GContext *c){
  bool special=id>=BOON_BASE;
  char b[48];
  snprintf(b,sizeof b,"%s   %d/%d",special?"SPECIAL":id<HEALTH?"AUTO MOVE":"STAT",g.choice+1,g.offer_count);
+ // The first three specials share the starter move order.
+ int element=special && id>=BOON_BASE+THUNDERBOLT?E_NORMAL:move_element(special?id-BOON_BASE:id);
+ if(element!=E_NORMAL)snprintf(b,sizeof b,"%s beats %s",types[element],types[strong_against(element)]);
  label(c,b,-81,SMALL,MINT);
  if(special)move_icon(c,id-BOON_BASE,-54,-72);
  label(c,special?special_names[id-BOON_BASE]:cards[id],-63,BIG,GColorWhite);
@@ -151,7 +154,11 @@ static void advance_row(void){
 static void change_plan(int dir){
  int *values[]={&plan.mode,&plan.region,&plan.type,&plan.hard};
  int bounds[]={MODES,13,18,4};
- if(row==4){row=0;return;}
+ if(row==4){
+  if(plan.mode==MEGA)alternate_mega=!alternate_mega;
+  else row=0;
+  return;
+ }
  int n=bounds[row];
  *values[row]=(*values[row]+dir+n)%n;
 }
@@ -203,24 +210,17 @@ static void setup_view(GContext *c){
  }
  if(row==1 && plan.region<9)snprintf(b,sizeof b,"%s",regions[plan.region]);
  else if(row==2)snprintf(b,sizeof b,"%s",scenes[TYPE_BASE+plan.type].name);
+ else if(row==3 && plan.mode==QUICK && hard==3)snprintf(b,sizeof b,"HP +26%% / Boss +30%%");
+ else if(row==3 && plan.mode==RIFT)snprintf(b,sizeof b,"Boss HP  %d",160+16*hard);
  else if(row==3)snprintf(b,sizeof b,"+%d%% foes  +%d%% HP",hard*15,hard*10);
- else if(row==4 && plan.mode==MEGA)snprintf(b,sizeof b,"%s",mega_names[g.choice]);
- else if(row==4 && plan.mode==DAILY)snprintf(b,sizeof b,"%s",names[(((uint32_t)utc_day*2654435761u)>>16)%4]);
- else if(row==4 && hard)snprintf(b,sizeof b,"+%d%% HP  +%d%% coins",hard*10,hard*20);
+ else if(row==4 && plan.mode==MEGA)
+  snprintf(b,sizeof b,"UP/DOWN  %s",alternate_mega?mega_names[partner_move(g.choice)]:names[g.choice]);
+ else if(row==4 && plan.mode==DAILY)snprintf(b,sizeof b,"%s",names[(((uint32_t)utc_day*2654435761u)>>16)%PARTNERS]);
+ else if(row==4 && hard)snprintf(b,sizeof b,"+%d%% HP  +%d%% coins",plan.mode==QUICK && hard==3?26:hard*10,hard*20);
  else snprintf(b,sizeof b,"%s",tips[plan.mode]);
  label(c,b,33,SMALL,MINT);
  label(c,row==4?"SELECT  Start":"UP / DOWN  Change",51,SMALL,GOLD);
  label(c,row==4?"BACK  Edit":"SELECT  Next",66,SMALL,GColorWhite);
-}
-static void encounter(GContext *c,int index,int x,int y){
- static unsigned char pixels[6][578];
- static int tags[6],cursor;
- int key=index*2+(g.ticks/5)%2;
- for(int i=0;i<6;i++)if(tags[i]==key+1){paint(c,pixels[i],x,y,1);return;}
- int slot=cursor++%6;
- if(resource_load_byte_range(resource_get_handle(RESOURCE_ID_ENCOUNTERS),key*578,pixels[slot],578)==578){
-  tags[slot]=key+1;paint(c,pixels[slot],x,y,1);
- }
 }
 static void scene_art(GContext *c,int id,int x,int y){
  static uint8_t cached[4][477],tags[4];
@@ -344,7 +344,7 @@ static void enemy_sprite(GContext *c,int i){
   if(!visible)return;
   art=31+2*minval(2,(cave_floor()-1)/2)+(g.kind[i]==5);
  }else if(world.map>0 && world.map<12)art=54+world.map+(g.kind[i]==5?12:0);
- if(art>=0)encounter(c,art,x,y);else sprite(c,g.kind[i],x,y,1,RED);
+ draw_actor(c,enemy_actor(i,art>=0?BASE_ACTORS+art:g.kind[i]),x,y,enemy_frame(i));
 }
 static void boss_warning(GContext *c){
  GColor color=g.warning<=5?RED:(g.warning/3)%2?GOLD:GColorWhite;

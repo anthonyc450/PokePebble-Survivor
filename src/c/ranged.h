@@ -1,9 +1,6 @@
 #pragma once
 // Element numbers match the rift type order. The roster follows the
 // archive's js/data/pokedex.js and the encounter indices in world_art.py.
-enum { E_NORMAL,E_FIRE,E_WATER,E_GRASS,E_ELECTRIC,E_ICE,E_FIGHT,E_POISON,
-       E_GROUND,E_FLYING,E_PSYCHIC,E_BUG,E_ROCK,E_GHOST,E_DRAGON,E_DARK,
-       E_STEEL,E_FAIRY };
 static int enemy_element(int i){
  if(!i){
   if(world.mode==CAVE){
@@ -16,6 +13,7 @@ static int enemy_element(int i){
     E_PSYCHIC,E_FAIRY,E_FIGHT,E_GRASS,E_ROCK,E_GROUND};
   return world.map<12?region[world.map]:E_NORMAL;
  }
+ if(g.rival[i])return move_element(partner_move(g.rival[i]-1));
  if(world.judgment)return i%18;
  bool fast=g.kind[i]==5;
  if(world.mode==CAVE)return fast?E_DARK:E_GHOST;
@@ -55,7 +53,10 @@ static void enemy_shots(void){
  if(p->charge){
   Mob *m=&g.m[p->source];
   if(!m->hp || m->x!=p->x || m->y!=p->y){p->charge=0;return;}
-  if(!--p->charge)p->travel=1;
+  if(!--p->charge){
+   p->travel=1;
+   face_attack(p->source,p->dx,p->dy);
+  }
   return;
  }
  if(p->travel){
@@ -67,7 +68,11 @@ static void enemy_shots(void){
    int y=shot_axis(p->y,p->dy,p->travel,len);
    if(!on_screen(x,y) || blocked(x,y)){p->travel=0;return;}
    if(range2(x-g.x,y-g.y)<=8*8){
-    if(!g.guard){take_damage(1);g.guard=12;g.flash=4;}
+    if(!g.guard){
+     int advantage=matchup(p->element,move_element(g.hero));
+     take_damage(typed_damage(1,advantage));
+     g.guard=advantage<0?18:12;g.flash=4;
+    }
     p->travel=0;return;
    }
    if(++p->travel>len+24){p->travel=0;return;}

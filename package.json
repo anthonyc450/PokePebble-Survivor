@@ -1,7 +1,7 @@
 {
   "name": "pokepebble-survivor",
   "author": "PokePebble Survivor",
-  "version": "3.9.0",
+  "version": "4.2.0",
   "keywords": ["pebble-app"],
   "private": true,
   "dependencies": {},
@@ -30,8 +30,13 @@
         {"type":"bitmap","name":"MENU_ICON","file":"menu-icon.png","menuIcon":true,"memoryFormat":"1Bit"},
         {"type":"raw","name":"POKETIDE_LICENSE","file":"poketide-LICENSE"},
         {"type":"raw","name":"POKETIDE_NOTICE","file":"poketide-NOTICE"},
+        {"type":"raw","name":"ACTORS","file":"actors.bin","targetPlatforms":["basalt","chalk","diorite","emery","flint","gabbro"]},
+        {"type":"raw","name":"EVOLUTIONS","file":"evolutions.bin","targetPlatforms":["basalt","chalk","diorite","emery","flint","gabbro"]},
+        {"type":"raw","name":"SMALL_ACTORS","file":"small-actors.bin","targetPlatforms":["aplite"]},
+        {"type":"raw","name":"SMALL_EVOLUTIONS","file":"small-evolutions.bin","targetPlatforms":["aplite"]},
+        {"type":"raw","name":"EVO_FX","file":"evo-fx.bin"},
         {"type":"raw","name":"ENCOUNTERS","file":"encounters.bin","targetPlatforms":["emery"]},
-        {"type":"raw","name":"LEVELS","file":"levels.bin","targetPlatforms":["emery"]},
+        {"type":"raw","name":"LEVELS","file":"levelpack.bin","targetPlatforms":["emery"]},
         {"type":"raw","name":"SPECIALS","file":"specials.bin","targetPlatforms":["emery"]},
         {"type":"raw","name":"SCENERY","file":"scenery.bin","targetPlatforms":["emery"]},
         {"type":"raw","name":"PIXELFX_LICENSE","file":"pixelfx-LICENSE"}

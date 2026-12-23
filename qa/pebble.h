@@ -77,14 +77,17 @@ static void graphics_draw_line(GContext*c,GPoint a,GPoint b){
 }
 static void graphics_draw_circle(GContext*c,GPoint a,int r){assert(r>=0);c->hash=c->hash*33u+a.x+a.y+r;}
 #define graphics_fill_circle graphics_draw_circle
-enum {RESOURCE_ID_ENCOUNTERS,RESOURCE_ID_LEVELS,RESOURCE_ID_SPECIALS,RESOURCE_ID_SCENERY};
+enum {RESOURCE_ID_ENCOUNTERS,RESOURCE_ID_LEVELS,RESOURCE_ID_SPECIALS,RESOURCE_ID_SCENERY,RESOURCE_ID_ACTORS,
+ RESOURCE_ID_EVOLUTIONS,RESOURCE_ID_EVO_FX,RESOURCE_ID_SMALL_ACTORS,RESOURCE_ID_SMALL_EVOLUTIONS,RESOURCE_COUNT};
+typedef int ResHandle;
 #define resource_get_handle(x) (x)
-static int reads[4];
+static int reads[RESOURCE_COUNT];
 static uint64_t special_records;
 static size_t resource_load_byte_range(int id,size_t offset,void*p,size_t length){
- static const char *files[]={"resources/encounters.bin","resources/levels.bin","resources/specials.bin","resources/scenery.bin"};
- static uint8_t bytes[4][100000];static size_t sizes[4];
- assert(id>=0&&id<4);
+ static const char *files[]={"resources/encounters.bin","resources/levelpack.bin","resources/specials.bin","resources/scenery.bin","resources/actors.bin",
+  "resources/evolutions.bin","resources/evo-fx.bin","resources/small-actors.bin","resources/small-evolutions.bin"};
+ static uint8_t bytes[RESOURCE_COUNT][256*1024];static size_t sizes[RESOURCE_COUNT];
+ assert(id>=0&&id<RESOURCE_COUNT);
  if(!sizes[id]){
   FILE *f=fopen(files[id],"rb");assert(f);
   sizes[id]=fread(bytes[id],1,sizeof bytes[id],f);fclose(f);
@@ -95,7 +98,8 @@ static size_t resource_load_byte_range(int id,size_t offset,void*p,size_t length
   special_records|=UINT64_C(1)<<(offset/258);
  }
  reads[id]++;memcpy(p,bytes[id]+offset,length);
- assert(2+((uint8_t*)p)[0]*((uint8_t*)p)[1]<=length);
+ if(id==RESOURCE_ID_SPECIALS || id==RESOURCE_ID_SCENERY)
+  assert(2+((uint8_t*)p)[0]*((uint8_t*)p)[1]<=length);
  return length;
 }
 typedef struct {const uint32_t *durations;int num_segments;} VibePattern;
@@ -120,10 +124,10 @@ static AppTimer *app_timer_register(int ms,void (*cb)(void*),void*ctx){
 static void app_timer_cancel(AppTimer*t){assert(t==&handle && t->cb);handle.cb=NULL;}
 #define click_recognizer_get_button_id(ref) (ref)
 #define layer_mark_dirty(l) ((void)0)
-static int saved_values[16];
-static bool has_value[16];
+static int saved_values[40];
+static bool has_value[40];
 static void persist_write_int(int k,int value){
- assert(k>=0 && k<16);has_value[k]=true;saved_values[k]=value;
+ assert(k>=0 && k<40);has_value[k]=true;saved_values[k]=value;
 }
 #define persist_write_bool(k,x) persist_write_int(k,x)
 #define persist_exists(k) has_value[k]
@@ -143,4 +147,6 @@ static void persist_write_int(int k,int value){
 #define layer_set_update_proc(a,b) ((void)0)
 #define window_stack_push(a,b) ((void)0)
 #define app_event_loop() ((void)0)
+#define app_focus_service_subscribe(handler) ((void)(handler))
+#define app_focus_service_unsubscribe() ((void)0)
 #define window_destroy(x) ((void)0)

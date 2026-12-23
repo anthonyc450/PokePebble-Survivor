@@ -1,12 +1,31 @@
 ![PokePebble Survivor at sunset in the volcanic valley](media/cover.png)
 
-# PokePebble Survivor 3.9
+# PokePebble Survivor 4.2
 
 PokéTide by Mnilax (https://x.com/Mnilax). Original repository: https://github.com/Mnilax/poketide
 
 Pick a partner, dodge elemental attacks and build a set of moves that can carry you through the next wave. Cross the edge of a clearing to escape a crowded fight. The Pokémon chasing you can follow you into the next one.
 
-[Install from the Pebble Appstore](https://apps.repebble.com/15b1ad4fadd44e7b89ae8a56) · [Download the PBW](https://github.com/anthonyc450/PokePebble-Survivor/releases/download/v3.9.0/PokePebble-Survivor-3.9.0.pbw) · [Watch Mega Mode](media/gameplay.mp4) · [Sprite credits](resources/encounters-credits.md)
+[Get it on the Pebble Appstore](https://apps.repebble.com/15b1ad4fadd44e7b89ae8a56) · [Download 4.2 for sideloading](https://github.com/anthonyc450/PokePebble-Survivor/releases/download/v4.2.0/PokePebble-Survivor-4.2.0.pbw) · [Watch evolutions](media/evolution-40.mp4) · [Sprite credits](resources/encounters-credits.md)
+
+## What's new in 4.2
+
+Coming from 3.9? Choose from 24 starters across eight generations plus Pikachu. Your partner turns to aim, grows stronger at levels 5 and 10, and faces [rival starters](media/rivals-311.mp4) that appear in stronger forms as the waves advance.
+
+### Pebble Time 2
+
+- In standalone Legendary Rift, Pikachu starts with 10 HP before Lab training. Thunder Shock gains 1 damage and takes 0.7 seconds between shots at rank one. Water starters fire Water Gun every 1.0 seconds on +2 and +3, retaining their extra damage. Grass starters can use Vine Whip at 54 pixels. Temporary rifts keep the regular moves.
+- Standalone Judgment awards an extra XP every four seconds until level 10.
+- Quick Play +3 increases regular enemy HP by 26% and boss HP by 30% over Standard. Attack warnings, spawn timing and contact damage stay the same.
+- The Time 2 holds 96 sprite frames in memory. Combat waits when a system overlay takes focus or the previous update is still waiting to be drawn.
+
+## Changes in 4.1
+
+- Shots expire when their target falls. A new enemy can safely reuse the same slot. Pursuers wait for a clear entrance when a shoreline blocks the next panel.
+- In standalone Judgment, survival grants 1 XP per second. Arceus closes in faster at each difficulty, and summoned enemies gain HP and arrive more frequently.
+- Legendary Rift starts at 160 boss HP before difficulty modifiers. Temporary rifts retain their own scaling.
+- A Water starter's Water Gun gains 1 damage on +2 and +3. This also applies when an altar raises the difficulty during play. Other partners and attacks keep their normal damage.
+- Quick Play keeps its six waves, 420 base HP final boss, warning periods, contact damage and dodge timing.
 
 | Mega Mode | Wrist Mode | Off Wrist Mode |
 |:--:|:--:|:--:|
@@ -17,6 +36,8 @@ Pick a partner, dodge elemental attacks and build a set of moves that can carry 
 The Pebble port adds physical button controls, scrolling between arena panels, watch-sized artwork and a new combat and progression system. The [original license](resources/poketide-LICENSE), [component notices](resources/poketide-NOTICE) and [upstream attribution files](third-party-notices.zip) accompany this adaptation.
 
 ## Start a run
+
+Choose from 24 starters from Kanto through Galar plus Pikachu. Tap Up or Down to browse, hold Down to jump three slots or hold Up for Settings. Tap Up from Charmander to reach the Partner Lab. Each Pokémon saves its own training. Fire starters learn Ember, Grass starters learn Vine Whip, Water starters learn Water Gun and Pikachu learns Thunder Shock.
 
 Choose a partner, press Select and use Up or Down to change the highlighted setting. Select advances through mode, how you hold the watch, region, rift type and difficulty, skipping fixed options. Select on Ready starts. Back goes to mode selection or back to the roster.
 
@@ -81,9 +102,33 @@ The footer shows Locked until you choose a special boon. The lightning bolt then
 
 The supplied PokéTide archive's `assets/moves12` provides the 12 icons and 14 effect sheets. The importer verifies the original PNGs against their hashes, frame shapes and shades. The game plays all 33 source frames with the game's element colors mapped to the 64-color display. Positions, sizes and directions follow the watch combat system. The one-frame Scale Shot sprite animates through its curved flight.
 
+## Evolution
+
+Your starter evolves at **level 5** and **level 10**. Each milestone gives you 1 HP, raises your max HP by 1 and adds 1 damage to automatic moves and specials. Combat pauses for the transformation, then you choose a boon. Tap Select after the reveal to go straight to the cards. Open Moves to see your current form. Starting a new run returns you to your original partner and keeps your Lab training.
+
+All 24 starter lines have two evolutions. Pikachu becomes Raichu at level 5 and gets the same stat boost at level 10. If you selected an alternate Mega appearance, the appearance stays active and you still get both boosts.
+
+### Type advantages
+
+| Attack type | Strong against | Resisted by | Moves |
+| --- | --- | --- | --- |
+| Fire | Grass | Water | Ember, Heat Wave |
+| Grass | Water | Fire | Vine Whip, Leaf Storm |
+| Water | Fire | Grass | Water Gun, Bubble, Hydro Pump |
+
+Each hit uses the move's type and the target's element. Strong hits deal 1.5× damage. Resisted hits deal 0.75×. Damage rounds to whole HP, with a minimum of 1. Other matchups are neutral. The Time 2 boon preview shows which type each of these moves beats.
+
+## Wild starters
+
+Regular spawns alternate between starter Pokémon and the arena's original enemies. The game cycles through all 24 starters, skipping your current partner. Pikachu remains a player choice. The first starter in Kanto through Galar comes from that region. Shady Forest favors Grass starters, Ash Volcano favors Fire starters and Shore Expedition favors Water starters.
+
+New rivals arrive in their middle form from wave 3 and their final form from wave 5. They gain 1 base HP per stage. Pursuers keep their original form across panels. In standalone Judgment, the two stages start at 60 and 120 seconds. Legendary Rifts stay one-on-one fights.
+
+On Pebble Time 2, wild starters can fire attacks of their own type. Watch for the targeting markers and dodge behind cover. They share the existing enemy shot timer.
+
 ## Difficulty
 
-Standard starts with no modifiers. Each of up to three altar levels adds 15% enemy density, 10% enemy HP and 20% coins in eligible modes. The 10 Hz clock rounds spawn intervals. Stand on a red altar for two seconds to raise the tier during a run. Daily fixes the setup. Some modes replace normal gold or spawn rules.
+Standard starts with no modifiers. Each of up to three altar levels adds 15% enemy density, 10% enemy HP and 20% coins in eligible modes. Quick Play +3 uses the regular enemy HP adjustment described above. The 10 Hz clock rounds spawn intervals. Stand on a red altar for two seconds to raise the tier during a run. Daily fixes the setup. Some modes replace normal gold or spawn rules.
 
 Long runs now increase enemy strength past the first eight minutes. The first six tiers begin at 0, 75, 150, 240, 340 and 450 seconds. Later waves keep growing in strength while the spawn rate stays bounded. XP costs rise more steeply after level 12. Collecting a large group of drops banks the extra XP and gives you at least four seconds of combat between ordinary upgrade cards. The footer shows a countdown if another level is already earned. Standalone rifts use boss-health milestones.
 
@@ -91,7 +136,7 @@ Long runs now increase enemy strength past the first eight minutes. The first si
 
 Bosses mark the ground before they strike. A two-note cue and a countdown give you 1.8 to 2 seconds to move. Get outside a circle or a diagonal strip. Move sideways out of vertical lanes and up or down out of horizontal lanes. The on-screen dodge prompt follows the saved control layout. The marks stay at the original target even when you move. The final boss cycles through all four shapes and shortens the time between warnings as its health drops.
 
-Some wild enemies stop and charge a ranged attack for 1.2 seconds. Four small markers show where the shot is aimed. The red ring distinguishes an incoming projectile. It travels along the original aim and stops at trees, rocks and water. Move off that line or interrupt the shooter before launch. Only one enemy shot can be active. Enemies use their PokéTide types, including poison for Zubat, flying for the regional birds, grass for Smoliv and fire for Numel. Rift bosses use the selected element. The attack costs one HP on contact.
+Some wild enemies stop and charge a ranged attack for 1.2 seconds. Four small markers show where the shot is aimed. The red ring distinguishes an incoming projectile. It travels along the original aim and stops at trees, rocks and water. Move off that line or interrupt the shooter before launch. Only one enemy shot can be active. Enemies use their PokéTide types, including poison for Zubat, flying for the regional birds, grass for Smoliv and fire for Numel. Rift bosses use the selected element. A shot costs 1 HP, or 2 HP if your partner is weak to it. Resisting a shot extends protection after a hit from 1.2 to 1.8 seconds.
 
 Automatic attacks now take 0.1 to 0.2 seconds longer between shots at rank 1. Rank and haste bonuses still shorten those intervals. Special attacks retain their separate 12-second recharge.
 
@@ -101,11 +146,11 @@ Automatic attacks now take 0.1 to 0.2 seconds longer between shots at rank 1. Ra
 - Classic lasts 30 minutes before the finale. Kanto, Johto, Hoenn and Sinnoh feature Mewtwo, Lugia, Kyogre and Dialga with circle, column, tide and diagonal attacks. The other maps lead into Judgment.
 - Endless is practice without Lab payouts. Clear the survivors of each 60-second wave. Every fifth wave adds a boss. HP scales by 5% of base per wave.
 - Daily Challenge uses the UTC date to seed a partner, region, spawns and cards. Lab bonuses are disabled. This is a local rotation, independent of the website's server seed.
-- Mega Mode gives each roster position a corresponding powered partner and two starting moves. Enemy strength rises from double to triple over 25 minutes.
+- Mega Mode keeps your chosen partner and grants two starting moves. On Ready, Up or Down toggles an optional alternate appearance for this run. This leaves your moves and power unchanged. Enemy strength rises from double to triple over 25 minutes.
 - Gengar's Cave uses three waves per floor, darkness and six healing candles. Defeat Gengar on floor seven and continue through endless floors.
 - Amber Ebb and Shore Expedition are local extraction variants in the Drowned Vale and on the coast. Collect gold crates. Reach the green pad near the lower center at minutes 3, 7, 11, 15 or 18. Stay for five seconds, or eight in the last window. Only successful evacuation banks your haul. The run closes at 20:30.
-- Legendary Rift gives you two minutes to defeat a legendary. In the standalone fight, the boss awards level-up choices at 75%, 50% and 25% health. Charm and Circle Throw need smaller enemies, so they stay out of the standalone draft. During eligible runs a blue rift can take you to a temporary fight and then return you to your previous panel with your special boons intact.
-- Judgment starts in the ruins. Arceus is invincible. Survive its attacks and incoming legendaries. Standalone Judgment grants one XP every two seconds of survival.
+- Legendary Rift gives you two minutes to defeat a legendary. In the standalone fight, the boss awards level-up choices when its health reaches 80%, 60%, 40% and 20%. The fourth choice brings your first evolution. Charm and Circle Throw need smaller enemies, so they stay out of the standalone draft. During eligible runs a blue rift can take you to a temporary fight and then return you to your previous panel with your evolution and boons intact.
+- Judgment starts in the ruins. Arceus is invincible. Survive its attacks and incoming legendaries. Standalone Judgment grants one XP per second plus a bonus every four seconds until level 10. From Standard through +3, Arceus takes 6, 7, 8 or 9 steps every two seconds. Summons arrive every 6.5, 5.8, 5.1 or 4.4 seconds while space is available. Contact with Arceus costs 15%, 20%, 25% or 30% of maximum HP, rounded up. Protection after contact lasts 1.9, 1.6, 1.3 or 1.0 seconds. Judgment finales after a long run retain their faster chase and summon schedule.
 - Fusion starts with two partners' signature moves. This is an offline interpretation of the Fusion event. It does not redeem cosmetic skins.
 - Training runs without Lab payouts. Random rolls both a partner and region.
 
@@ -129,8 +174,14 @@ gcc -O3 -DPBL_PLATFORM_EMERY special_test.c -o build/special && build/special
 gcc -O3 -DPBL_PLATFORM_EMERY pack_test.c -o build/pack && build/pack
 gcc -Iqa -O2 qa/art_test.c -o build/art_test && build/art_test
 gcc -Iqa -O2 qa/rotation_test.c -o build/rotation_test && build/rotation_test
+gcc -Iqa -O2 qa/facing_test.c -o build/facing_test && build/facing_test
+gcc -Iqa -O2 qa/rivals_test.c -o build/rivals_test && build/rivals_test
+gcc -Iqa -O2 qa/evolution_test.c -o build/evolution_test && build/evolution_test
+gcc -Iqa -O2 qa/release41_test.c -o build/release41_test && build/release41_test
+gcc -Iqa -O2 qa/time2_balance_test.c -o build/time2_balance_test && build/time2_balance_test
 gcc -DPBL_PLATFORM_EMERY -O2 qa/combat_test.c -o build/combat_test && build/combat_test
-python3 qa/check_bundle.py build/reefguard.pbw
+python3 qa/check_bundle.py "build/$(basename "$PWD").pbw"
+python3 qa/check_sprites.py /path/to/poketide-main.zip
 python3 qa/sound_check.py
 python3 qa/balance.py balance-350
 python3 qa/rotate_emulator.py
@@ -138,6 +189,10 @@ python3 qa/layout_emulator.py
 ```
 
 Run `python3 qa/soak.py build/qa-hour 36030 100` from the project directory on Linux for a real-time hour in each mode. The 13 parallel host processes compile the actual C game with memory and undefined-behavior checks. They use a Pebble API test harness for graphics, timers, speaker and motor calls. The last argument is milliseconds per gameplay tick. Set it to 0 for an accelerated run.
+
+To repeat the million-case suite with GCC on Linux, run `python3 qa/million.py build/qa42 5` and `python3 qa/million_report.py build/qa42`. This runs 100,000 seeded matches and 900,000 focused scenarios.
+
+For a separate Time 2 test installation, run `python3 qa/time2_playtest.py build/playtest` with the SDK on your path. This test app has its own save data. The public installer uses the original game's ID.
 
 `python3 qa/playtest.py` installs the release on the Emery emulator and uses the buttons to exercise all modes, saving screens under `build/`. For a controlled recording, run `python3 preview.py --specials`, build inside `build/preview`, then run `python3 qa/capture.py` and `python3 qa/recording.py` from the main project. This separate demo uses a different app ID, fixed enemy positions and a shortened Metal Burst charge. To record incoming fire, replace `--specials` with `--ranged` and pass `--ranged` to the capture and recording scripts too.
 
@@ -152,6 +207,12 @@ Run `python3 qa/soak.py build/qa-hour 36030 100` from the project directory on L
 - Gengar by CHUNSOFT, Emboarger and Tacocoa
 
 Pokémon © Nintendo / Creatures Inc. / GAME FREAK inc.
+
+In 3.10, arena sprites follow their movement in eight directions and turn to aim during attacks. The game mirrors right-facing art for the three leftward directions. The 24 starter portraits come from the supplied six-column sheet. Pikachu and all field animations come from the PokéTide archive.
+
+Version 4.0 uses PokéTide's Walk and Shoot sheets for all 49 evolved forms. The transformation samples the back and front layers of `assets/vfx/evo.png` and `evo-light.png` at 10 frames per second. The original 3.4-second timing and the 2.1-second form change are preserved. The watch uses a reduced palette, smaller sprites and mirrored left-facing frames. Run `world_art.py` with Pillow to regenerate all sprite banks and their matching `src/c/sprite_codes.h` table together. The sprite check compares the watch renderer's output with every imported frame before compression.
+
+To rebuild the starter portraits in PowerShell, run `.\starters.ps1 -Sheet path\to\sheet.png` with the supplied 1200 × 943 sheet. This writes `resources/starters.dat`. After any changes to the portraits or level animation, run `python world_art.py /path/to/poketide-main.zip` to pack the final actor, encounter and level resources.
 Arena terrain uses adapted tiles from PokéTide assets/regions/kanto.png. Trees, rocks and water block player and enemy movement. Grass and flowers are walkable.
 
 The Time 2 build includes SpriteCollab walking, shooting and damage frames and the PokéTide level-up effect. The encoded art is included. Use motion.py with the supplied ZIP path to regenerate the action frames.

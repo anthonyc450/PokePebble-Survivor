@@ -26,7 +26,11 @@ def check(path):
                 assert blob[16:24]==(25).to_bytes(4,'big')*2
                 assert any(item.get('menuIcon') for item in info['resources']['media'])
                 continue
-            assert blob and blob in resources,asset['file']
+            for target in config['targetPlatforms']:
+                data=app.read(target+'/app_resources.pbpack')
+                assert len(data)<(128 if target=='aplite' else 256)*1024
+                expected=target in asset.get('targetPlatforms',config['targetPlatforms'])
+                assert blob and (blob in data)==expected,(target,asset['file'])
             print(asset['file'],len(blob),hashlib.sha256(blob).hexdigest())
         assert len(resources)<256*1024
         print('Time 2 code',len(code),'resources',len(resources))

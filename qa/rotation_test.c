@@ -85,6 +85,7 @@ static void verify_sideways(GContext *ctx){
    key(b);assert(g.x==10*dir && g.y==0);
    g.x=0;hold(b,NULL);assert(g.x==0 && g.y==4*dir);
    step(NULL);assert(g.x==0 && g.y==8*dir);
+   GContext ctx={0};draw(NULL,&ctx);
    release(b,NULL);assert(!up && !down);
    app_timer_cancel(timer);timer=NULL;
   }
@@ -189,6 +190,7 @@ int main(void){
    assert(g.x==dx[k][i] && g.y==dy[k][i]);
    if(i>=2){
     step(NULL);release(button,NULL);
+    GContext ctx={0};draw(NULL,&ctx);
     assert(g.x==2*dx[k][i] && g.y==2*dy[k][i]);
     app_timer_cancel(timer);timer=NULL;
    }

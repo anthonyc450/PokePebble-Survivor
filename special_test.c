@@ -151,16 +151,20 @@ int main(void){
  puts("Passing boons, partner rotation, independent ranks, rank caps and last card passed");
  for(int hard=0;hard<4;hard++)for(int t=0;t<18;t++){
   begin_run(2,(Plan){RIFT,0,t,hard},20319);
-  int threshold=(g.boss_hp+3)/4;
+  int threshold=(g.boss_hp+4)/5;
   hit(0,threshold-1);collect();assert(g.mode==RUN && !g.xp);
   hit(0,1);collect();assert(g.mode==BOOST && g.level==2 && !has_special(HYDRO_PUMP));
   choose(2);assert(has_special(HYDRO_PUMP) && !has_special(HEAT_WAVE));
   hit(0,1);collect();assert(g.mode==RUN && !g.xp);
-  hit(0,g.m[0].hp-g.boss_hp/2);collect();
+  hit(0,g.m[0].hp-3*g.boss_hp/5);collect();
   assert(g.mode==BOOST && g.level==3 && g.offers[2]==BOON_BASE+ROLLOUT);
   choose(2);
-  hit(0,g.m[0].hp-g.boss_hp/4);collect();
+  hit(0,g.m[0].hp-2*g.boss_hp/5);collect();
   assert(g.mode==BOOST && g.level==4 && g.offers[2]==BOON_BASE+TAILWIND);
+  choose(2);
+  int hp=g.maxhp;
+  hit(0,g.m[0].hp-g.boss_hp/5);collect();
+  assert(g.mode==BOOST && g.level==5 && g.maxhp==hp+1 && growth(g.level)==1);
   choose(2);hit(0,1);collect();assert(g.mode==RUN && !g.xp);
  }
  for(int hero=0;hero<4;hero++){
@@ -172,9 +176,9 @@ int main(void){
   }
  }
  begin_run(0,(Plan){JUDGMENT,0,0,0},20319);
- for(int n=1;n<=240;n++){
+ for(int n=1;n<=120;n++){
   tide();collect();
-  if(n==100 || n==240){assert(g.mode==BOOST);choose(2);}
+  if(n==50 || n==120){assert(g.mode==BOOST);choose(2);}
   assert(g.mode==RUN);
  }
  assert(g.level==3 && has_special(HEAT_WAVE) && has_special(VENOSHOCK));

@@ -67,6 +67,7 @@ static void map_load(int map){
  if(blocked(g.x,g.y)){g.x=0;g.y=0;}
  for(int i=0;i<COUNT;i++)if(g.m[i].hp && blocked(g.m[i].x,g.m[i].y)){
   g.m[i].x=0;g.m[i].y=g.y>0?-60:60;
+  face_spawn(i);
  }
 }
 #include "panels.h"

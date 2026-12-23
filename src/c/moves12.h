@@ -28,6 +28,7 @@ static bool push_enemy(int i,int dx,int dy){
   m->x=u;m->y=v;
  }
  waypoint[i]=entry_cell(m);
+ face_step(i,x,y);
  return m->x==x+dx && m->y==y+dy;
 }
 static void take_damage(int loss){
@@ -104,6 +105,7 @@ static void start_pack_move(int target,int dx,int dy){
   case KNOCK_OFF:
    for(int j=0;j<4;j++){
     int i=weakest_target();if(i<0)break;
+    if(!j)face_cast(HEALTH+id,g.m[i].x-g.x,g.m[i].y-g.y);
     int mult=g.m[i].hp*10<g.max_enemy[i]*3?(i?4:3):2;
     s->x[++s->links]=g.m[i].x;s->y[s->links]=g.m[i].y;
     pack_hit(i,dmg*mult/2);if(g.m[i].hp)break;
@@ -144,6 +146,8 @@ static void advance_pack_move(void){
     if(!blocked(s->x[1],s->y[1])){
      g.x=s->x[1];g.y=s->y[1];goal=-1;routes();
     }
+    int i=special_target(g.x,g.y,43,0);
+    if(i>=0)face_cast(HEALTH+id,g.m[i].x-g.x,g.m[i].y-g.y);
     pack_area(g.x,g.y,43,dmg);
    }
    break;
@@ -185,7 +189,10 @@ static void advance_pack_move(void){
   case CHARM:
    if(age%6==0)for(int i=1;i<COUNT;i++)if(s->mask&(1u<<i)){
     int j=special_target(g.m[i].x,g.m[i].y,96,s->mask);
-    if(j>=0)pack_hit(j,dmg);
+    if(j>=0){
+     face_attack(i,g.m[j].x-g.m[i].x,g.m[j].y-g.m[i].y);
+     pack_hit(j,dmg);
+    }
    }
    break;
   case SCALE_SHOT:

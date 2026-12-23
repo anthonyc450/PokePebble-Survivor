@@ -4,6 +4,10 @@ static Game suspended;
 static World previous;
 static int old_routes[COUNT];
 static void clear_field(void){
+ memset(g.poses,0,sizeof g.poses);
+ memset(g.rival,0,sizeof g.rival);
+ memset(g.rival_stage,0,sizeof g.rival_stage);
+ g.shot=g.moving=0;
  g.shot_in=(EnemyShot){.wait=35};
  g.special.ttl=0;g.special.miss=0;g.special.locked_hint=0;
  memset(g.m,0,sizeof g.m);memset(g.bolts,0,sizeof g.bolts);
@@ -11,7 +15,9 @@ static void clear_field(void){
  memset(g.gems,0,sizeof g.gems);g.meteor=0;g.warning=0;
 }
 static void boss_at(int hp){
+ g.rival[0]=g.rival_stage[0]=0;
  g.m[0]=(Mob){0,g.y>0?-55:55,enemy_health(hp)};
+ face_spawn(0);
  g.kind[0]=4;g.max_enemy[0]=g.boss_hp=g.m[0].hp;reset_boss();
 }
 static void enter_rift(int type){
@@ -21,14 +27,18 @@ static void enter_rift(int type){
  }
  clear_field();g.x=0;g.y=55;world.rift=1200;
  world.pattern=type%4;map_load(TYPE_BASE+type);
- boss_at(world.mode==RIFT?140:105+20*difficulty_tier());
+ boss_at(world.mode==RIFT?160:105+20*difficulty_tier());
 }
 static void leave_rift(bool won){
  if(world.mode==RIFT){g.mode=won?WON:LOST;return;}
  int hp=g.hp;
  Special special=g.special;
- // Boon points belong to the whole run, including a temporary rift.
- memcpy(suspended.rank+BOON_BASE,g.rank+BOON_BASE,SPECIAL_COUNT);
+ // Overflow XP can trigger a level while inside a temporary rift.
+ // Keep the same form and choices when restoring the suspended field.
+ suspended.level=g.level;suspended.xp=g.xp;suspended.level_wait=g.level_wait;
+ suspended.maxhp=g.maxhp;suspended.used=g.used;
+ memcpy(suspended.slots,g.slots,sizeof g.slots);
+ memcpy(suspended.rank,g.rank,sizeof g.rank);
  g=suspended;world=previous;world.portal=0;
  g.special=special;g.special.ttl=0;g.special.miss=0;
  memcpy(waypoint,old_routes,sizeof waypoint);map_load(world.map);
@@ -42,18 +52,19 @@ static void judgment(void){
  clear_field();world.judgment=true;world.phase=0;world.pattern=0;
  g.finale=false;map_load(RUINS);boss_at(9999);
 }
-static void begin_run(int hero,Plan choice,int day){
+static void begin_run(int partner,Plan choice,int day){
  if(choice.mode==DAILY){
   uint32_t key=(uint32_t)day*2654435761u;
-  hero=(key>>16)%4;choice.region=(key>>8)%9;
+  partner=(key>>16)%PARTNERS;choice.region=(key>>8)%9;
   choice.type=key%18;choice.hard=0;
- }else if(choice.mode==RANDOM_RUN){hero=rand()%4;choice.region=rand()%9;}
- start(hero);
+ }else if(choice.mode==RANDOM_RUN){partner=rand()%PARTNERS;choice.region=rand()%9;}
+ start(partner);
+ int hero=g.hero;
  world.mode=choice.mode;world.seed=day+1u;world.hard=choice.hard;world.travel=true;
  world.type=choice.type;world.cycling=choice.region==CYCLE;
  world.home=world.cycling?FOREST:choice.region;
  if(choice.mode==DAILY || choice.mode==CAVE){
-  g.maxhp-=training[hero];g.hp=g.maxhp;
+  g.maxhp-=training[partner];g.hp=g.maxhp;
  }
  if(choice.mode==MEGA){
   g.maxhp=g.hp=(g.maxhp*12+5)/10;g.rank[hero]=3;
@@ -67,7 +78,11 @@ static void begin_run(int hero,Plan choice,int day){
  if(choice.mode==CAVE){world.home=25;world.remaining=10;}
  if(expedition()){world.home=choice.mode==SHORE?6:2;world.loot=1;}
  map_load(world.home);
- if(choice.mode==RIFT)enter_rift(choice.type);
+ if(choice.mode==RIFT){
+  // Even the lightest starter can survive three standard contact hits.
+  if(hero==SHOCK){g.maxhp++;g.hp++;}
+  enter_rift(choice.type);
+ }
  if(choice.mode==JUDGMENT)judgment();
 }
 static int live_count(void){
@@ -162,11 +177,21 @@ static bool world_tick(void){
  world.elapsed++;
  if(world.judgment){
   world.phase++;
-  // In the standalone survival mode, dodging also earns experience.
-  if(world.mode==JUDGMENT && world.phase%20==0)g.xp++;
-  if(world.phase%45==1 && live_count()<7){
+  // A fresh survival run starts at level one. Preserve the faster
+  // late-game summons when Judgment closes a long run.
+  bool standalone=world.mode==JUDGMENT;
+  if(standalone && world.phase%10==0)g.xp++;
+  // Help short survival runs reach both growth milestones. The bonus
+  // ends at level ten and never applies to a long run's final phase.
+  if(standalone && g.level<10 && world.phase%40==0)g.xp++;
+  int interval=standalone?65-7*world.hard:45;
+  if(world.phase%interval==1 && live_count()<7){
    for(int i=1;i<COUNT;i++)if(!g.m[i].hp){
-    spawn(i,roll(32));g.max_enemy[i]=g.m[i].hp=35+minval(1800,world.phase/5);break;
+    spawn(i,roll(32));
+    if(!g.m[i].hp)break;
+    int base=standalone?12+minval(1800,world.phase/15):35+minval(1800,world.phase/5);
+    g.max_enemy[i]=g.m[i].hp=enemy_health(base+g.rival_stage[i]);
+    break;
    }
   }
   return true;

@@ -8,7 +8,6 @@ static AppTimer *timer;
 static int cx,cy;
 static void save_lab(void){
  persist_write_int(10,wallet);
- for(int i=0;i<4;i++)persist_write_int(11+i,training[i]);
 }
 static void bank_coins(void){
 #ifdef PBL_PLATFORM_EMERY
@@ -36,7 +35,11 @@ static void sync_light(void){
  bool wanted=g.mode==RUN || g.mode==BOOST || g.mode==SPECIAL;
  if(lit!=wanted){light_enable(wanted);lit=wanted;}
 }
-static const char *names[]={"Charmander","Bulbasaur","Squirtle","Pikachu"};
+static const char *names[]={"Charmander","Bulbasaur","Squirtle","Pikachu",
+ "Chikorita","Cyndaquil","Totodile","Treecko","Torchic","Mudkip",
+ "Turtwig","Chimchar","Piplup","Snivy","Tepig","Oshawott",
+ "Chespin","Fennekin","Froakie","Rowlet","Litten","Popplio",
+ "Grookey","Scorbunny","Sobble"};
 static const char *cards[]={"Ember","Vine Whip","Water Gun","Thunder Shock","Bubble","Discharge","Rock Slide","Vitality","Attack","Haste","Magnet"};
 #ifndef PBL_PLATFORM_EMERY
 static const char *details[]={"Fire projectile","Sweeping strike","Water projectile","Rapid lightning","Radial burst","Electric aura","Falling rocks","+2 HP, heal 5","+1 all damage","Faster moves","Wider pickup"};
@@ -115,9 +118,7 @@ static void change_setting(ButtonId b){
 #endif
  }
 }
-#include "art.h"
 #ifdef PBL_PLATFORM_EMERY
-#include "motion.h"
 #include "effects_art.h"
 static int level_frame;
 #endif
@@ -136,6 +137,7 @@ static void box(GContext *c,int x,int y,int w,int h,GColor col){
  graphics_context_set_fill_color(c,col);
  graphics_fill_rect(c,GRect(cx+x,cy+y,w,h),0,GCornerNone);
 }
+#ifdef PBL_PLATFORM_EMERY
 static void paint(GContext *c,const unsigned char *frame,int x,int y,int scale){
  int width=*frame++,height=*frame++;
  for(int j=0;j<height;j++){
@@ -151,25 +153,8 @@ static void paint(GContext *c,const unsigned char *frame,int x,int y,int scale){
   }
  }
 }
-static void sprite(GContext *c,int id,int x,int y,int scale,GColor ink){
- const unsigned char *frame=frames[id][(g.ticks/4)%2];
-#ifdef PBL_PLATFORM_EMERY
- if(g.mode==RUN){
-  int phase=(g.ticks/2)%2;
-  if(id>=3 && id<=5){
-   int dx=g.x-x,dy=g.y-y;
-   int dir=abs(dx)>abs(dy)?(dx<0?1:3):(dy<0?2:0);
-   frame=walk_frames[id][dir*2+phase];
-  }else if(g.flash)frame=hurt_frames[g.hero][g.flash<=2];
-  else if(g.shot){
-   int melee=g.cast_move==VINE || g.cast_move==ROCK || g.cast_move==AURA;
-   frame=g.shot==2?cast_pose[g.hero][g.cast_dir+(melee?4:0)]:walk_frames[id][2*g.cast_dir];
-  }
-  else if(g.moving)frame=walk_frames[id][g.facing*2+phase];
- }
 #endif
- paint(c,frame,x,y,scale);
-}
+#include "direction.h"
 #include "effects.h"
 #include "terrain.h"
 static void terrain_tile(GContext *c,const unsigned char *tile,int x,int y,int flip){
@@ -237,9 +222,11 @@ static void meadow(GContext *c){
 #ifdef PBL_PLATFORM_EMERY
 #include "world_view.h"
 #endif
+#include "evolution_view.h"
 static void draw_scene(Layer *l,GContext *c){
  char buf[40];
  box(c,-cx,-cy,2*cx,2*cy,SEA);
+ if(g.mode==BOOST && evolution_frame){evolution_view(c);return;}
 #ifdef PBL_PLATFORM_EMERY
   if(layout_menu){
    int k=layout_choice;
@@ -305,7 +292,7 @@ static void draw_scene(Layer *l,GContext *c){
   }
   if(g.mode==LAB){
    label(c,"Partner Lab",-76,BIG,GOLD);
-   sprite(c,g.choice==3?6:g.choice,0,-29,2,MINT);
+   portrait(c,roster_actor(g.choice),0,-29,2);
    snprintf(buf,sizeof buf,"%s +%d HP",names[g.choice],training[g.choice]);
    label(c,buf,-6,MID,GColorWhite);
    snprintf(buf,sizeof buf,"%d coins",wallet);
@@ -315,7 +302,7 @@ static void draw_scene(Layer *l,GContext *c){
    label(c,buf,35,MID,MINT);
    label(c,"SELECT Buy   BACK",60,SMALL,GColorWhite);
   }else if(g.mode==MOVES){
-   label(c,"Moves",-83,BIG,MINT);
+   label(c,form_name(partner_actor()),-83,BIG,MINT);
    for(int i=0;i<SLOTS;i++){
     if(i<g.used)snprintf(buf,sizeof buf,"%s  %d",cards[g.slots[i]],g.rank[g.slots[i]]);
     else snprintf(buf,sizeof buf,"- Empty -");
@@ -324,7 +311,9 @@ static void draw_scene(Layer *l,GContext *c){
     label(c,buf,y,SMALL,i<g.used?GColorWhite:GOLD);
     if(i<g.used){
      int id=g.slots[i],delay=cooldown(id);
-     snprintf(buf,sizeof buf,"%d dmg   %d.%ds",move_damage(id)+g.rank[POWER],delay/10,delay%10);
+     int beats=strong_against(move_element(id));
+     snprintf(buf,sizeof buf,"%d dmg  %d.%ds%s%s",boon_damage(id,g.rank[id]),delay/10,delay%10,
+      beats>0?"  vs ":"",beats>0?types[beats]:"");
      label(c,buf,y+14,SMALL,MINT);
     }
 #else
@@ -335,38 +324,37 @@ static void draw_scene(Layer *l,GContext *c){
    label(c,has_special(g.special.selected)?"Hold SELECT for special":"Pick a special boon",49,SMALL,GOLD);
 #endif
    label(c,"SELECT  Resume",63,SMALL,MINT);
-  }else if(g.mode==PICK && g.choice==6){
+  }else if(g.mode==PICK && g.choice==LAB_ITEM){
    label(c,"Partner Lab",-62,BIG,GOLD);
    snprintf(buf,sizeof buf,"%d coins",wallet);
    label(c,buf,-13,MID,GColorWhite);
    label(c,"SELECT  Open",36,SMALL,MINT);
-  }else if(g.mode==PICK && g.choice==5){
+  }else if(g.mode==PICK && g.choice==SETTINGS_ITEM){
    label(c,"Settings",-67,BIG,MINT);
    label(c,"Sound & vibration",-16,MID,GColorWhite);
    label(c,"SELECT  Open",34,SMALL,GOLD);
    label(c,"UP / DOWN  Pick",55,SMALL,GColorWhite);
-  }else if(g.mode==PICK && g.choice==4){
+  }else if(g.mode==PICK && g.choice==CREDITS_ITEM){
    label(c,"Credits",-76,BIG,GOLD);
    for(int i=0;i<6;i++)if(page*6+i<17)label(c,credits[page*6+i],-44+i*16,SMALL,GColorWhite);
    label(c,"SELECT  More",57,SMALL,MINT);
   }else if(g.mode==PICK){
    label(c,"PokePebble",-82,BIG,GOLD);
-   label(c,"SURVIVOR",-59,SMALL,MINT);
-   sprite(c,g.choice==3?6:g.choice,0,-25,2,GOLD);
-   label(c,names[g.choice],-6,BIG,GColorWhite);
-   label(c,cards[g.choice],21,MID,MINT);
+   snprintf(buf,sizeof buf,"SURVIVOR   %d/%d",g.choice+1,PARTNERS);
+   label(c,buf,-61,SMALL,MINT);
+   portrait(c,roster_actor(g.choice),0,-21,2);
+   label(c,names[g.choice],1,MID,GColorWhite);
+   label(c,cards[partner_move(g.choice)],21,MID,MINT);
    label(c,"SELECT  Play",43,SMALL,GOLD);
-   label(c,"UP / DOWN  Pick",61,SMALL,GColorWhite);
+   label(c,"UP/DOWN   Hold D +3",61,SMALL,GColorWhite);
   }else if(g.mode==BOOST){
    snprintf(buf,sizeof buf,"Level %d",g.level);
 #ifdef PBL_PLATFORM_EMERY
    if(boon_open){boon_view(c);return;}
    label(c,buf,-81,BIG,MINT);
-   sprite(c,g.hero==3?6:g.hero,0,-39,1,GOLD);
+   portrait(c,partner_actor(),0,-39,1);
    if(level_frame<12){
-    static uint8_t frame[1842];
-    if(resource_load_byte_range(resource_get_handle(RESOURCE_ID_LEVELS),level_frame*sizeof frame,frame,sizeof frame)==sizeof frame)
-     paint(c,frame,0,-45,1);
+    draw_packed(c,load_record(RESOURCE_ID_LEVELS,level_frame),0,-45,1,false);
    }
 #else
    label(c,buf,-73,BIG,MINT);
@@ -414,7 +402,7 @@ static void draw_scene(Layer *l,GContext *c){
    label(c,"BACK  Quit",56,SMALL,GColorWhite);
   }else{
    label(c,g.mode==WON?"Victory!":"Run over",-73,BIG,GOLD);
-   sprite(c,g.hero==3?6:g.hero,0,-23,1,MINT);
+   portrait(c,partner_actor(),0,-23,1);
    snprintf(buf,sizeof buf,"%d kills   %ds",g.kills,g.ticks/10);
    label(c,buf,-6,MID,GColorWhite);
    snprintf(buf,sizeof buf,"Lab  %d coins",wallet);
@@ -440,7 +428,7 @@ static void draw_scene(Layer *l,GContext *c){
 #ifdef PBL_PLATFORM_EMERY
   enemy_sprite(c,i);
 #else
-  sprite(c,g.kind[i],g.m[i].x,g.m[i].y,1,RED);
+  draw_actor(c,enemy_actor(i,g.kind[i]),g.m[i].x,g.m[i].y,enemy_frame(i));
 #endif
  GPoint p=GPoint(cx+g.x,cy+g.y);
  draw_effects(c);
@@ -461,10 +449,7 @@ static void draw_scene(Layer *l,GContext *c){
 #ifdef PBL_PLATFORM_EMERY
  bool phasing=g.special.selected==PHANTOM_FORCE && g.special.ttl>6;
  incoming_shot(c);
- if(!phasing){
-  if(world.mode==MEGA)encounter(c,50+g.hero,g.x,g.y);
-  else sprite(c,g.hero==3?6:g.hero,g.x,g.y,1,GOLD);
- }
+ if(!phasing)draw_partner(c);
  // Keep the panel and attack banner away from the player at the top edge.
  int notice=g.y<-48?FIELD-27:-FIELD+5;
  if(g.special.locked_hint){
@@ -485,7 +470,7 @@ static void draw_scene(Layer *l,GContext *c){
   box(c,-83,notice,166,22,SEA);label(c,hint,notice,SMALL,GOLD);
  }
 #else
- sprite(c,g.hero==3?6:g.hero,g.x,g.y,1,GOLD);
+ draw_partner(c);
  if(g.ticks<35 || g.ticks%WAVE_TICKS<22){
   if(g.finale)snprintf(buf,sizeof buf,"Final boss");
   else if(g.wave==4)snprintf(buf,sizeof buf,"Dodge rings!");
@@ -546,8 +531,25 @@ static void draw_scene(Layer *l,GContext *c){
  label(c,buf,FIELD+3,SMALL,GOLD);
 #endif
 }
+#ifdef PBL_PLATFORM_EMERY
+// Drawing can be suspended independently of app timers. Keep at most one
+// combat update outstanding and never replay missed time after an overlay.
+static bool obscured,frame_pending;
+static void focus_changed(bool focused){
+ obscured=!focused;
+ up=down=false;
+ if(!focused)stop_feedback();
+ else if(layer)layer_mark_dirty(layer);
+}
+static bool wait_for_frame(void){
+ if(obscured)return true;
+ if(frame_pending)layer_mark_dirty(layer);
+ return frame_pending;
+}
+#endif
 static void draw(Layer *l,GContext *c){
 #ifdef PBL_PLATFORM_EMERY
+ frame_pending=false;
  if(view_turn){
   int native_cy=cy;
   cy=100;draw_scene(l,c);cy=native_cy;
@@ -569,6 +571,11 @@ static void step(void *ctx){
  timer=NULL;
  int hp_before=g.hp;
 #ifdef PBL_PLATFORM_EMERY
+ if(wait_for_frame()){
+  timer=app_timer_register(100,step,NULL);
+  return;
+ }
+ frame_pending=true;
  int dir=down-up;
  if(vertical_hold()){
   if(dir)move_hero(0,control_direction(dir,true)*(4+(world.mode==MEGA && (g.ticks+1)%3==0)));
@@ -578,12 +585,17 @@ static void step(void *ctx){
  tick(down-up);
 #endif
  hit_feedback(g.hp<hp_before,g.landed);
-#ifdef PBL_PLATFORM_EMERY
  if(g.mode==BOOST){
-  level_frame=0;boon_open=false;
-  timer=app_timer_register(90,animate_level,NULL);
- }
+  if(growth(g.level)>growth(g.level-1)){
+   evolution_frame=1;
+   timer=app_timer_register(100,animate_evolution,NULL);
+  }
+#ifdef PBL_PLATFORM_EMERY
+  boon_open=false;
+  level_frame=evolution_frame?12:0;
+  if(!evolution_frame)timer=app_timer_register(90,animate_level,NULL);
 #endif
+ }
  if(g.mode!=RUN)up=down=false;
  if(g.mode==LOST||g.mode==WON){
   bank_coins();
@@ -594,6 +606,14 @@ static void step(void *ctx){
 }
 static void press(ClickRecognizerRef ref,void *ctx){
  ButtonId b=click_recognizer_get_button_id(ref);
+ if(g.mode==BOOST && evolution_frame){
+  if(b==BUTTON_ID_SELECT && evolution_frame>SWAP_FRAME){
+   if(timer)app_timer_cancel(timer);
+   timer=NULL;evolution_frame=0;
+   layer_mark_dirty(layer);
+  }
+  return;
+ }
 #ifdef PBL_PLATFORM_EMERY
  if(layout_menu){change_setting(b);layer_mark_dirty(layer);return;}
  if(g.mode==BOOST){
@@ -653,9 +673,9 @@ static void press(ClickRecognizerRef ref,void *ctx){
    stop_feedback();
    if(timer)app_timer_cancel(timer);
    timer=NULL;
-  }else if(g.mode==PAUSE){bank_coins();g.mode=PICK;g.choice=g.hero;}
+  }else if(g.mode==PAUSE){bank_coins();g.mode=PICK;g.choice=g.partner;}
   else if(g.mode==MOVES){g.mode=RUN;timer=app_timer_register(100,step,NULL);}
-  else if(g.mode==LAB){g.mode=PICK;g.choice=6;}
+  else if(g.mode==LAB){g.mode=PICK;g.choice=LAB_ITEM;}
   else if(g.mode!=BOOST)window_stack_pop(true);
  }else if(b==BUTTON_ID_SELECT){
   if(g.mode==RUN){
@@ -664,18 +684,20 @@ static void press(ClickRecognizerRef ref,void *ctx){
    timer=NULL;stop_feedback();
   }
   else{
-   if(g.mode==LAB){if(train(g.choice))save_lab();}
-   else if(g.mode==PICK && g.choice==6){g.mode=LAB;g.choice=g.hero;}
-   else if(g.mode==PICK && g.choice==5)settings=true;
-   else if(g.mode==PICK && g.choice==4)page=(page+1)%3;
+   if(g.mode==LAB){
+    if(train(g.choice)){persist_write_int(11+g.choice,training[g.choice]);save_lab();}
+   }
+   else if(g.mode==PICK && g.choice==LAB_ITEM){g.mode=LAB;g.choice=g.partner;}
+   else if(g.mode==PICK && g.choice==SETTINGS_ITEM)settings=true;
+   else if(g.mode==PICK && g.choice==CREDITS_ITEM)page=(page+1)%3;
 #ifdef PBL_PLATFORM_EMERY
-   else if(g.mode==PICK){utc_day=(int)(time(NULL)/86400);row=0;g.mode=SETUP;}
+   else if(g.mode==PICK){utc_day=(int)(time(NULL)/86400);row=0;alternate_mega=false;g.mode=SETUP;}
 #else
    else if(g.mode==PICK)start(g.choice);
 #endif
    else if(g.mode==BOOST){if(timer)app_timer_cancel(timer);timer=NULL;choose(g.choice);}
    else if(g.mode==PAUSE||g.mode==MOVES)g.mode=RUN;
-   else{g.mode=PICK;g.choice=g.hero;}
+   else{g.mode=PICK;g.choice=g.partner;}
    if(g.mode==RUN)timer=app_timer_register(100,step,NULL);
   }
  }else if(g.mode==RUN){
@@ -685,7 +707,7 @@ static void press(ClickRecognizerRef ref,void *ctx){
   move_hero(0,b==BUTTON_ID_UP?-10:10);
 #endif
  }else if(g.mode==PICK||g.mode==BOOST||g.mode==LAB){
-  int items=g.mode==PICK?7:g.mode==LAB?4:g.offer_count;
+  int items=g.mode==PICK?PICK_ITEMS:g.mode==LAB?PARTNERS:g.offer_count;
   page=0;
   g.choice=(g.choice+items+(b==BUTTON_ID_UP?-1:1))%items;
  }
@@ -705,6 +727,10 @@ static void hold(ClickRecognizerRef ref,void *ctx){
   settings=true;
   layer_mark_dirty(layer);
   return;
+ }
+ if(!settings && (g.mode==PICK || g.mode==LAB) && click_recognizer_get_button_id(ref)==BUTTON_ID_DOWN){
+  g.choice=(g.choice+3)%PARTNERS;
+  page=0;layer_mark_dirty(layer);return;
  }
  if(g.mode!=RUN){press(ref,ctx);return;}
  if(click_recognizer_get_button_id(ref)==BUTTON_ID_UP)up=true;else down=true;
@@ -762,7 +788,7 @@ static void clicks(void *ctx){
 }
 int main(void){
  srand(time(NULL));wallet=persist_read_int(10);
- for(int i=0;i<4;i++)training[i]=persist_read_int(11+i);
+ for(int i=0;i<PARTNERS;i++)training[i]=persist_read_int(11+i);
  if(persist_exists(VOLUME_KEY))volume=persist_read_int(VOLUME_KEY);
  if(persist_exists(VIBRATION_KEY))vibration=persist_read_bool(VIBRATION_KEY);
 #ifdef PBL_PLATFORM_EMERY
@@ -775,11 +801,13 @@ int main(void){
  cx=bounds.size.w/2;cy=bounds.size.h/2;
  layer_set_update_proc(layer,draw);
 #ifdef PBL_PLATFORM_EMERY
+ app_focus_service_subscribe(focus_changed);
  restore_wear();
 #endif
  window_stack_push(win,true);
  app_event_loop();
 #ifdef PBL_PLATFORM_EMERY
+ app_focus_service_unsubscribe();
  remember_wear();
  set_wear(false);
 #endif

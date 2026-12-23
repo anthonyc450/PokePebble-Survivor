@@ -14,8 +14,33 @@
 #define SLOTS 4
 #define MAX_RANK 5
 typedef struct { int x,y,hp; } Mob;
+enum { FACE_DOWN,FACE_LEFT,FACE_UP,FACE_RIGHT,FACE_DR,FACE_DL,FACE_UR,FACE_UL };
+typedef struct { uint8_t facing,aim,attack; } EnemyPose;
+// Quantize in arena coordinates. Display rotation happens after rendering.
+static int heading(int dx,int dy,int previous){
+ if(!dx && !dy)return previous;
+ int x=abs(dx),y=abs(dy);
+ if(y*12<=x*5)return dx<0?FACE_LEFT:FACE_RIGHT;
+ if(x*12<=y*5)return dy<0?FACE_UP:FACE_DOWN;
+ return dy<0?(dx<0?FACE_UL:FACE_UR):(dx<0?FACE_DL:FACE_DR);
+}
 typedef enum { PICK, RUN, BOOST, PAUSE, LOST, WON, LAB, MOVES, SETUP, SPECIAL } Mode;
 enum { EMBER,VINE,WATER,SHOCK,BUBBLE,AURA,ROCK,HEALTH,POWER,HASTE,MAGNET,BOON_BASE };
+enum { PARTNERS=25,CREDITS_ITEM=PARTNERS,SETTINGS_ITEM,LAB_ITEM,PICK_ITEMS };
+enum { EVOLVED_FORMS=PARTNERS*2-1,EVOLUTION_FRAMES=34,SWAP_FRAME=21 };
+static int growth(int level){return (level>=5)+(level>=10);}
+// PokéTide IDs are contiguous within each line. Pikachu has only Raichu.
+static int form_index(int partner,int stage){
+ if(!stage)return -1;
+ if(partner==3)return 6;
+ return partner*2-(partner>3)+stage-1;
+}
+// Keep the original four save slots. The remaining generations are in
+// Grass, Fire, Water order, matching the supplied starter sheet.
+static int partner_move(int partner){
+ static const uint8_t trio[]={VINE,EMBER,WATER};
+ return partner<4?partner:trio[(partner-4)%3];
+}
 typedef struct { int16_t x,y; int8_t target,kind,power,ttl,dx,dy; } Bolt;
 typedef struct { int16_t x,y; int8_t kind,ttl; } Effect;
 #ifdef PBL_PLATFORM_EMERY
@@ -41,15 +66,21 @@ enum { CARDS=BOON_BASE+SPECIAL_COUNT };
 typedef struct {
  Mode mode;
  bool landed,finale;
- int hero,choice,x,y,hp,maxhp,facing,moving,flash,guard,shot;
+ int partner,hero,choice,x,y,hp,maxhp,facing,moving,flash,guard,shot;
  int ticks,kills,xp,level,wave,coins,boss_hp,spawn_in;
  int offers[3],offer_count,slots[SLOTS],used;
  uint8_t rank[CARDS],cool[HEALTH],kind[COUNT];
+ // Zero keeps the native encounter. Otherwise store the roster index + 1
+ // independently of the speed/health class in kind[].
+ uint8_t rival[COUNT],rival_stage[COUNT];
+ bool native_next;
+ uint32_t rivals_left;
  int meteor,mx,my,cast_dir,cast_move;
  Effect bursts[HEALTH],impacts[8];
  unsigned next_impact;
  int warning,hazard_x,hazard_y;
  Mob m[COUNT],gems[DROPS];
+ EnemyPose poses[COUNT];
  Bolt bolts[12];
 #ifdef PBL_PLATFORM_EMERY
  Special special;
@@ -59,7 +90,31 @@ typedef struct {
 #endif
 } Game;
 static Game g;
-static int wallet,training[4];
+static int growth_power(int base){return base+growth(g.level);}
+#ifdef PBL_PLATFORM_EMERY
+static int enemy_element(int i);
+#endif
+#include "matchups.h"
+static void face_spawn(int i){
+ g.poses[i]=(EnemyPose){.facing=heading(g.x-g.m[i].x,g.y-g.m[i].y,FACE_DOWN)};
+}
+static void face_step(int i,int oldx,int oldy){
+ g.poses[i].facing=heading(g.m[i].x-oldx,g.m[i].y-oldy,g.poses[i].facing);
+}
+static void face_attack(int i,int dx,int dy){
+ EnemyPose *p=&g.poses[i];
+ p->aim=heading(dx,dy,p->facing);
+ p->attack=2;
+}
+static void face_cast(int move,int dx,int dy){
+ g.cast_move=move;
+ g.cast_dir=heading(dx,dy,g.facing);
+ g.shot=2;
+ // Keep looking along the shot when idle. A new step replaces this heading.
+ g.facing=g.cast_dir;
+ g.moving=0;
+}
+static int wallet,training[PARTNERS];
 static const int ring[]={0,8,16,23,30,36,40,43,44,43,40,36,30,23,16,8,
  0,-8,-16,-23,-30,-36,-40,-43,-44,-43,-40,-36,-30,-23,-16,-8};
 #include "arena.h"
@@ -92,10 +147,11 @@ static bool train(int hero){
  training[hero]++;
  return true;
 }
-static void start(int hero){
+static void start(int partner){
  static const int hp[]={10,13,12,9};
- g=(Game){.mode=RUN,.hero=hero,.level=1,.wave=1,.used=1};
- g.hp=g.maxhp=hp[hero]+training[hero];
+ int hero=partner_move(partner);
+ g=(Game){.mode=RUN,.partner=partner,.hero=hero,.level=1,.wave=1,.used=1};
+ g.hp=g.maxhp=hp[hero]+training[partner];
  g.slots[0]=hero;
  g.rank[hero]=1;
  goal=-1;
@@ -184,12 +240,15 @@ static void apply_damage(int index,int power){
 #endif
  m->hp-=dealt;
 #ifdef PBL_PLATFORM_EMERY
- // A boss-only fight grants one choice at each quarter of health lost.
- if(!index && world.mode==RIFT && g.level<=3 && m->hp>0 &&
-    4*m->hp<=(4-g.level)*g.boss_hp && g.xp<xp_needed())g.xp=xp_needed();
+ // Four choices let a standalone rift reach evolution before the final push.
+ if(!index && world.mode==RIFT && g.level<=4 && m->hp>0 &&
+    5*m->hp<=(5-g.level)*g.boss_hp && g.xp<xp_needed())g.xp=xp_needed();
 #endif
  if(m->hp>0)return;
  m->hp=0;
+ // Slots may be reused before the next combat pass. Retire every
+ // projectile locked onto this defeated opponent while it still owns it.
+ for(int b=0;b<12;b++)if(g.bolts[b].ttl && g.bolts[b].target==index)g.bolts[b].ttl=0;
  if(!index)g.warning=0;
 #ifdef PBL_PLATFORM_EMERY
  if(g.shot_in.charge && g.shot_in.source==index)g.shot_in.charge=0;
@@ -204,8 +263,7 @@ static void apply_damage(int index,int power){
  drop_at(m,index?2:12);
  if(!index && g.finale)g.mode=WON;
 }
-static void hit(int index,int power){
- int dealt=power+g.rank[POWER];
+static void hit(int index,int dealt){
 #ifdef PBL_PLATFORM_EMERY
  Special *s=&g.special;
  if(s->ttl && s->selected==ELECTROWEB && (s->mask&(1u<<index)) && g.m[index].hp){
@@ -235,7 +293,7 @@ static void strike(int index,int power,int kind){
  if(panels_open() && !on_screen(m->x,m->y))return;
 #endif
  g.impacts[g.next_impact++%8]=(Effect){m->x,m->y,kind,4};
- hit(index,power);
+ hit(index,typed_damage(power+g.rank[POWER],matchup(move_element(kind),enemy_element(index))));
 }
 #ifdef PBL_PLATFORM_EMERY
 #include "special.h"
@@ -248,7 +306,16 @@ static void area(int x,int y,int radius,int power,int kind){
 }
 static int damage_at_rank(int id,int rank){
  static const int strength[]={4,5,3,2,3,2,6};
- return strength[id]+(rank-1)*3/2;
+ int damage=growth_power(strength[id]+(rank-1)*3/2);
+#ifdef PBL_PLATFORM_EMERY
+ // Applies to the Water starter line only. Use the current altar tier so
+ // a mid-run tier increase also updates the Moves and boon previews.
+ if(world.hard>=2 && g.hero==WATER && id==WATER)damage++;
+ // In a solo Rift, Thunder Shock needs enough punch to reach the first
+ // boon before the boss closes. Give the heavier shot a longer recovery.
+ if(world.mode==RIFT && g.hero==SHOCK && id==SHOCK)damage++;
+#endif
+ return damage;
 }
 static int move_damage(int id){return damage_at_rank(id,g.rank[id]);}
 static int cooldown_at_rank(int id,int rank){
@@ -258,18 +325,27 @@ static int cooldown_at_rank(int id,int rank){
 #else
  static const int interval[]={8,8,7,5,28,20,23};
 #endif
- return (interval[id]*(100-5*g.rank[HASTE]-(rank>=3?10:0))+50)/100;
+ int delay=interval[id];
+#ifdef PBL_PLATFORM_EMERY
+ if(world.mode==RIFT && id==g.hero){
+  if(id==SHOCK)delay++;
+  if(id==WATER && world.hard>=2)delay+=2;
+ }
+#endif
+ return (delay*(100-5*g.rank[HASTE]-(rank>=3?10:0))+50)/100;
 }
 static int cooldown(int id){return cooldown_at_rank(id,g.rank[id]);}
 static void cast(int id){
  int rank=g.rank[id],power=move_damage(id);
  int radius=id==VINE?48:id==BUBBLE?55:id==AURA?33:100;
+#ifdef PBL_PLATFORM_EMERY
+ if(world.mode==RIFT && g.hero==VINE && id==VINE)radius=54;
+#endif
  int target=nearest(g.x,g.y,radius*radius);
  if(target<0)return;
  Mob *m=&g.m[target];
  int dx=m->x-g.x,dy=m->y-g.y;
- g.cast_move=id;
- g.cast_dir=abs(dx)>abs(dy)?(dx<0?1:3):(dy<0?2:0);
+ face_cast(id,dx,dy);
  if(id==VINE){
   g.bursts[id]=(Effect){m->x,m->y,id,4};
   area(m->x,m->y,18+rank*2,power,id);
@@ -284,7 +360,6 @@ static void cast(int id){
    break;
   }
  }
- g.shot=2;
  g.cool[id]=cooldown(id);
 }
 static void combat(void){
@@ -317,6 +392,34 @@ static void combat(void){
   if(!g.cool[id])cast(id);
  }
 }
+// Draw without replacement from the supplied 24 starters. Pikachu is the
+// extra player choice in slot 3. Never spawn a copy of the player's partner.
+static int draw_rival(unsigned draw){
+ bool fresh=!g.rivals_left;
+ if(fresh)g.rivals_left=((1u<<PARTNERS)-1u)&~(1u<<3)&~(1u<<g.partner);
+ uint32_t pool=g.rivals_left;
+#ifdef PBL_PLATFORM_EMERY
+ // The eight regions with a starter trio open with a local species.
+ // Other arenas can draw visitors from every generation.
+ if(fresh && world.map<8){
+  int first=world.map?1+world.map*3:0;
+  pool&=7u<<first;
+ }else if(world.map==FOREST || world.map==VOLCANO || world.mode==SHORE){
+  int move=world.mode==SHORE?WATER:world.map==FOREST?VINE:EMBER;
+  uint32_t local=0;
+  for(int j=0;j<PARTNERS;j++)if(partner_move(j)==move)local|=1u<<j;
+  if((fresh || draw%3==0) && (pool&local))pool&=local;
+ }
+#endif
+ int count=0;
+ for(uint32_t mask=pool;mask;mask&=mask-1)count++;
+ int pick=draw%count;
+ for(int j=0;j<PARTNERS;j++)if((pool&(1u<<j)) && pick--==0){
+  g.rivals_left&=~(1u<<j);
+  return j+1;
+ }
+ return 0;
+}
 static void spawn(int slot,int direction){
  for(int k=0;k<32;k++){
   int a=(direction+k)%32;
@@ -328,7 +431,24 @@ static void spawn(int slot,int direction){
   tier=world.mode==ENDLESS?minval(6,difficulty_tier()):world.mode==CAVE?minval(6,cave_floor()):clamp_wave();
 #endif
   int hp=3+2*(tier-1)+(tier>=4?tier-2:0);
-  g.kind[slot]=slot?(roll(3)?3:5):4;
+  // Share the original random draw so daily spawn positions, class odds
+  // and upgrade choices keep their existing random sequence.
+  g.rival[slot]=g.rival_stage[slot]=0;
+  if(slot){
+   unsigned draw=roll(3*1024);
+   g.kind[slot]=draw%3?3:5;
+   if(!g.native_next)g.rival[slot]=draw_rival(draw/3);
+   if(g.rival[slot]){
+    int progress=g.wave;
+#ifdef PBL_PLATFORM_EMERY
+    if(world.judgment && progress<1+world.phase/300)progress=1+world.phase/300;
+#endif
+    // Store this on spawn so an existing pursuer never changes offscreen.
+    g.rival_stage[slot]=(progress>=3)+(progress>=5);
+    hp+=g.rival_stage[slot];
+   }
+   g.native_next=!g.native_next;
+  }else g.kind[slot]=4;
   if(!slot)hp=g.boss_hp=g.finale?360:110;
 #ifdef PBL_PLATFORM_EMERY
   if(!slot && world.mode==QUICK)hp=g.finale?420:g.wave==2?48:150;
@@ -340,10 +460,13 @@ static void spawn(int slot,int direction){
     hp+=minval(40,late/pace);
    }
   }
-  hp=enemy_health(hp);
+  // Quick Play +3 keeps the full spawn pressure and boss scaling.
+  // Smaller enemies gain 6 percentage points over +2, down from 10.
+  hp=slot && world.mode==QUICK && world.hard==3?(hp*126+50)/100:enemy_health(hp);
   if(!slot){g.boss_hp=hp;reset_boss();}
 #endif
   g.m[slot]=(Mob){x,y,hp};
+  face_spawn(slot);
 #ifdef PBL_PLATFORM_EMERY
   g.max_enemy[slot]=hp;
 #endif
@@ -402,7 +525,9 @@ static void collect(void){
  if(g.level_wait && --g.level_wait)return;
 #endif
  if(g.xp>=xp_needed()){
-  g.xp-=xp_needed();g.level++;draft();
+  g.xp-=xp_needed();g.level++;
+  if(growth(g.level)>growth(g.level-1)){g.maxhp++;g.hp++;}
+  draft();
 #ifdef PBL_PLATFORM_EMERY
   if(g.mode==BOOST && world.mode!=RIFT)g.level_wait=40;
 #endif
@@ -415,6 +540,7 @@ static void tick(int dir){
  if(g.flash)g.flash--;
  if(g.guard)g.guard--;
  if(g.shot)g.shot--;
+ for(int i=0;i<COUNT;i++)if(g.poses[i].attack)g.poses[i].attack--;
  move_hero(dir*4,0);
 #ifdef PBL_PLATFORM_EMERY
  if(world.mode==MEGA && dir && g.ticks%3==0)move_hero(dir,0);
@@ -432,6 +558,7 @@ static void tick(int dir){
  }
 #endif
  // Telegraph the target before dealing damage. Menus pause both timers.
+ if(g.m[0].hp && g.warning==1)face_attack(0,g.hazard_x-g.m[0].x,g.hazard_y-g.m[0].y);
  if(!g.m[0].hp)g.warning=0;
  else if(!g.warning){
 #ifdef PBL_PLATFORM_EMERY
@@ -474,21 +601,35 @@ static void tick(int dir){
   bool aiming=g.shot_in.charge && g.shot_in.source==i;
   if(!aiming){
 #endif
+  int oldx=m->x,oldy=m->y;
+#ifdef PBL_PLATFORM_EMERY
+  if(!i && world.mode==JUDGMENT){
+   // Spread 6..9 steps evenly across two seconds. Ordinary bosses
+   // and the end of a long run keep the original ten steps.
+   int pace=6+world.hard;
+   if((g.ticks%20)*pace%20<pace)chase(m);
+  }else
+#endif
   if(i || g.ticks%2==0)chase(m);
   if(g.kind[i]==5 && !(g.ticks%3))chase(m);
+  face_step(i,oldx,oldy);
 #ifdef PBL_PLATFORM_EMERY
   }
 #endif
   if(!g.guard && distance_to(m)<=(i?121:361)){
-   int loss=i?1:3;
+   face_attack(i,g.x-m->x,g.y-m->y);
+   int loss=i?1:3,protection=10;
 #ifdef PBL_PLATFORM_EMERY
    loss=difficulty_damage(loss);
-   if(world.judgment && !i)loss=(g.maxhp*4+9)/10;
+   if(world.judgment && !i){
+    loss=(g.maxhp*(15+5*world.hard)+99)/100;
+    protection=19-3*world.hard;
+   }
    take_damage(loss);
 #else
    g.hp-=loss;
 #endif
-   g.guard=10;g.flash=4;
+   g.guard=protection;g.flash=4;
    if(g.hp<=0){g.hp=0;g.mode=LOST;
 #ifdef PBL_PLATFORM_EMERY
    if(world.rift && world.mode!=RIFT)leave_rift(false);

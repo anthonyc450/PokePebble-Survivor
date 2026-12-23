@@ -8,7 +8,8 @@ static int enemy_casts,warnings;
 static unsigned elements;
 static void render(void){
  assert(g.hero>=0 && g.hero<4 && world.map>=0 && world.map<31);
- maps|=1u<<world.map;partners|=1u<<g.hero;
+ assert(g.partner>=0 && g.partner<PARTNERS && g.hero==partner_move(g.partner));
+ maps|=1u<<world.map;partners|=1u<<g.partner;
  draw(NULL,&ctx);draws++;
  ctx.hash=ctx.hash*33u+framebuffer[draws%228][draws%200];
 }
@@ -21,7 +22,7 @@ static void start_round(int mode){
  int n=rounds++;
  if(g.mode==LOST || g.mode==WON)tap(BUTTON_ID_SELECT);
  assert(g.mode==PICK && !timer);
- g.choice=(n+mode)%4;
+ g.choice=(n+mode*2)%PARTNERS;
  plan=(Plan){mode,(n+mode)%13,(n*5+mode)%18,n%4};
  tap(BUTTON_ID_SELECT);
  tap(BUTTON_ID_SELECT);
@@ -34,7 +35,8 @@ static void start_round(int mode){
 }
 static void upgrade(void){
  int choice=0;
- for(int f=0;f<12;f++){advance_timer();render();}
+ int frames=evolution_frame?EVOLUTION_FRAMES:12;
+ for(int f=0;f<frames;f++){advance_timer();render();}
  assert(g.mode==BOOST && !timer && g.offer_count>=1 && g.offer_count<=3);
  for(int j=0;j<g.offer_count;j++){
   int id=g.offers[j];
