@@ -1,10 +1,19 @@
-Choose from 24 starters from Kanto through Galar, plus Pikachu. Your partner attacks automatically. Dodge incoming shots, collect XP and choose a move or upgrade each time you level up. Evolve your partner as the waves get tougher and watch for rival starters that evolve as well.
+Pikachu needs just 1 XP to evolve. A swarm cuts off your escape. Do you slip between the trees or let Thunderbolt jump from foe to foe?
 
-On Pebble Time 2, explore 31 arenas across 13 solo modes and four difficulty settings. Weave around trees, rocks and water, cross into the next area with enemies on your tail, and time one of 16 special moves against a boss. Unlock a special at level-up, then hold Select to choose it and tap Select to fire.
+PokePebble Survivor is a free, offline arena survival game for Pebble. Your partner attacks automatically while you dodge incoming shots, collect XP and decide which moves to learn.
 
-Wrist Mode starts with Classic controls. Tap Up or Down to move vertically and hold to move left or right. Off Wrist Mode starts with Sideways controls. Tap the left or right outer button to step that way. Hold left to move up or right to move down. Each mode remembers its layout.
+On Pebble Time 2
 
-Other supported Pebbles play the compact version. Free, offline and single-player.
+• Pick any of the 24 starters from Kanto through Galar, or take Pikachu. Evolve mid-run and face rivals in their stronger forms.
+• Try 13 solo modes and four difficulty settings. Fight through six waves in Quick Play, race the two-minute clock in Legendary Rift or see how long you can dodge an invincible Arceus in Judgment.
+• Explore 31 arenas. Duck behind rocks to block shots or cross into the next clearing. Enemies can follow you.
+• Combine up to four automatic moves. Unlock any of 16 specials, from a piercing Hydro Pump to an Avalanche that blocks your pursuers.
+• Spend coins in the Partner Lab to raise your partner’s starting HP between runs.
+• Play upright on your wrist or turn the watch sideways. Customize the buttons, sound and vibration.
+
+Unlock a special at level-up. Hold Select to pause the action, choose with Up or Down, then tap Select to fire.
+
+Other supported Pebbles run the compact single-player game.
 
 PokéTide by Mnilax (https://x.com/Mnilax). Original repository: https://github.com/Mnilax/poketide
 

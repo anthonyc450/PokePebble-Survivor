@@ -4,9 +4,19 @@
 
 PokéTide by Mnilax (https://x.com/Mnilax). Original repository: https://github.com/Mnilax/poketide
 
-Pick a partner, dodge elemental attacks and build a set of moves that can carry you through the next wave. Cross the edge of a clearing to escape a crowded fight. The Pokémon chasing you can follow you into the next one.
+**How long can you outrun Arceus on a Pebble?** In Judgment, you can’t knock it out. Dodge its attacks while more legendary Pokémon join the chase.
+
+Judgment is one of 13 solo modes in this free, offline arena survival game for Pebble Time 2. Your partner attacks automatically. You steer through the swarm, collect XP and decide when to unleash a special. Other supported Pebbles run the compact game.
 
 [Get it on the Pebble Appstore](https://apps.repebble.com/15b1ad4fadd44e7b89ae8a56) · [Download 4.2 for sideloading](https://github.com/anthonyc450/PokePebble-Survivor/releases/download/v4.2.0/PokePebble-Survivor-4.2.0.pbw) · [Watch evolutions](media/evolution-40.mp4) · [Sprite credits](resources/encounters-credits.md)
+
+## On Pebble Time 2
+
+- **Choose from 25 partners.** Pick Pikachu or one of 24 starters from Kanto through Galar. Evolve during a run. Between runs, spend coins in the Partner Lab to raise your favorites’ starting HP.
+- **Pick a challenge.** Clear six waves in Quick Play, race the two-minute clock in Legendary Rift or try the Daily Challenge. Four difficulty settings range from Standard to +3.
+- **Use the terrain.** Explore 31 arenas. Duck behind trees to block enemy shots, then slip into the next clearing. Wounded enemies can follow you there.
+- **Build a move set.** Combine up to four automatic moves and unlock special attacks from a pool of 16. Chain Thunderbolt through a crowd or cut off a pursuit with Avalanche.
+- **Play upright or sideways.** Wrist Mode and Off Wrist Mode remember separate button layouts. Adjust the speaker volume and toggle vibration in Settings.
 
 ## What's new in 4.2
 
@@ -31,7 +41,7 @@ Coming from 3.9? Choose from 24 starters across eight generations plus Pikachu. 
 |:--:|:--:|:--:|
 | ![Mega Mode on the Time 2 emulator](media/emery_gameplay.gif) | ![Wrist Mode with Classic controls](media/emery_wrist.png) | ![Off Wrist Mode with Sideways controls](media/emery_offwrist.png) |
 
-**Pebble Time 2** includes 13 solo modes, four difficulty settings, 31 arenas and 16 special attacks. Other supported Pebbles run the compact game. Both versions play offline. This is a free, unofficial fan adaptation.
+This is an unofficial fan adaptation.
 
 The Pebble port adds physical button controls, scrolling between arena panels, watch-sized artwork and a new combat and progression system. The [original license](resources/poketide-LICENSE), [component notices](resources/poketide-NOTICE) and [upstream attribution files](third-party-notices.zip) accompany this adaptation.
 
